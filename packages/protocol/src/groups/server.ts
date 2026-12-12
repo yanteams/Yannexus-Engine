@@ -12,6 +12,8 @@ export const ServerInfo = Schema.Struct({
   paths: Schema.Struct({
     tmp: Schema.String,
   }),
+  // Project folder names this engine reads agent files from; YanNexus apps check it to tell their own engine apart.
+  projectDirs: Schema.optional(Schema.Array(Schema.String)),
   // Optional at every level so clients still decode servers that predate a capability.
   capabilities: Schema.optional(
     Schema.Struct({

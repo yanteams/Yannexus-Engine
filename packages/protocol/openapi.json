@@ -22772,6 +22772,19 @@
             "required": ["tmp"],
             "additionalProperties": false
           },
+          "projectDirs": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "capabilities": {
             "anyOf": [
               {
