@@ -10,12 +10,12 @@ import {
   type HueScale,
   type ResolvedTheme,
 } from "@yannexus/theme/tui"
-import { DEFAULT_THEMES, getOpenCodeTheme, resolveTheme as resolveV1 } from "../../../src/theme"
+import { DEFAULT_THEMES, getYannexusTheme, resolveTheme as resolveV1 } from "../../../src/theme"
 import opencodeSource from "../../../src/theme/assets/yannexus.json" with { type: "json" }
 import type { ThemeV1Json } from "@yannexus/theme/tui/v1"
 
 const opencodeV1 = opencodeSource as ThemeV1Json
-const opencodeLight = resolveThemeDocument(getOpenCodeTheme(), "light")
+const opencodeLight = resolveThemeDocument(getYannexusTheme(), "light")
 const opencodeLightHues = allHues(opencodeLight)
 
 test("migrates resolved V1 modes into V2 tokens", () => {
