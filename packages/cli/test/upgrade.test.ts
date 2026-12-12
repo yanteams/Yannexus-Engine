@@ -84,7 +84,7 @@ describe("upgrade command", () => {
 })
 
 async function cli(args: string[], env: Record<string, string> = {}, entry = "fixture/upgrade.ts") {
-  const root = await mkdtemp(path.join(os.tmpdir(), "opencode-upgrade-"))
+  const root = await mkdtemp(path.join(os.tmpdir(), "yannexus-upgrade-"))
   try {
     const child = Bun.spawn(
       [process.execPath, "--define", 'YANNEXUS_ENGINE_VERSION="0.0.0-beta-old"', path.join(import.meta.dir, entry), ...args],
@@ -113,7 +113,7 @@ async function cli(args: string[], env: Record<string, string> = {}, entry = "fi
       .split("\n")
       .filter((line) => line.startsWith("EVENT "))
       .map((line) => JSON.parse(line.slice(6)))
-    expect(await Bun.file(path.join(root, "state", "opencode", "service-local.json")).exists()).toBe(false)
+    expect(await Bun.file(path.join(root, "state", "yannexus", "service-local.json")).exists()).toBe(false)
     return { stdout, stderr, exitCode, events }
   } finally {
     await rm(root, { recursive: true, force: true })

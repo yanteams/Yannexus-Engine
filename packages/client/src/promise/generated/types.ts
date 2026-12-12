@@ -4163,7 +4163,7 @@ export type ExperimentalMcpDisconnectOutput = void
 export type ExperimentalMcpClientTokenInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined
   readonly name: string
-  readonly "x-opencode-ticket"?: string | undefined
+  readonly "x-yannexus-ticket"?: string | undefined
 }
 
 export type ExperimentalMcpClientTokenOutput = { location: LocationPublicRef; data: PtyTicketConnectToken }
@@ -4479,7 +4479,7 @@ export type PtyRemoveOutput = void
 export type PtyConnectTokenInput = {
   readonly ptyID: string
   readonly location?: { readonly directory?: string | undefined } | undefined
-  readonly "x-opencode-ticket"?: string | undefined
+  readonly "x-yannexus-ticket"?: string | undefined
 }
 
 export type PtyConnectTokenOutput = { location: LocationPublicRef; data: PtyTicketConnectToken }
@@ -4531,7 +4531,7 @@ export type ExperimentalPersistentPtyRemoveOutput = void
 
 export type ExperimentalPersistentPtyConnectTokenInput = {
   readonly ptyID: string
-  readonly "x-opencode-ticket"?: string | undefined
+  readonly "x-yannexus-ticket"?: string | undefined
 }
 
 export type ExperimentalPersistentPtyConnectTokenOutput = { data: PtyTicketConnectToken }["data"]

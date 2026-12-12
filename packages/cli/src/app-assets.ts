@@ -10,7 +10,7 @@ export type AssetMap = Readonly<Record<string, string | Uint8Array>>
 export type BrotliMap = Readonly<Record<string, Uint8Array>>
 
 export const load = Effect.fn("cli.app-assets.load")(function* () {
-  const embedded = yield* Effect.tryPromise(() => import("virtual:opencode-app-assets")).pipe(
+  const embedded = yield* Effect.tryPromise(() => import("virtual:yannexus-app-assets")).pipe(
     Effect.map((module) => AppArchive.decode(module.default())),
     Effect.option,
   )

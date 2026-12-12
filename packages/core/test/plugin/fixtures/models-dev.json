@@ -42,9 +42,9 @@
     "env": [],
     "models": {}
   },
-  "opencode": {
-    "id": "opencode",
-    "name": "OpenCode",
+  "yannexus": {
+    "id": "yannexus",
+    "name": "YanNexus",
     "env": [],
     "models": {
       "gpt-5.5": {

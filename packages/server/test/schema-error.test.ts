@@ -47,7 +47,7 @@ it.live("reports response encoding failures as server errors and request decodin
 function request(handler: (request: Request) => Promise<Response>, body: unknown) {
   return Effect.promise(async () => {
     const response = await handler(
-      new Request("http://opencode.local/api/experimental/generate", {
+      new Request("http://yannexus.local/api/experimental/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),

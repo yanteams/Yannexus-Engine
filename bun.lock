@@ -54,8 +54,8 @@
       "name": "@yannexus/cli",
       "version": "2.2.6",
       "bin": {
-        "opencode": "./bin/opencode.cjs",
-        "opencode2": "./bin/opencode2.cjs",
+        "yannexus": "./bin/yannexus.cjs",
+        "yannexus2": "./bin/yannexus2.cjs",
       },
       "dependencies": {
         "@agentclientprotocol/sdk": "1.6.0",

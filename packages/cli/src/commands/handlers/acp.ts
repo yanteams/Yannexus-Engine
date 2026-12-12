@@ -1,5 +1,5 @@
 import { MessageTooLargeError, ndJsonStream } from "@agentclientprotocol/sdk"
-import { OpenCode } from "@yannexus/client/effect"
+import { YanNexus } from "@yannexus/client/effect"
 import { Service } from "@yannexus/client/effect/service"
 import { CrossSpawnSpawner } from "@yannexus/util/cross-spawn-spawner"
 import { Effect, Option } from "effect"
@@ -23,7 +23,7 @@ export default Runtime.handler(
     }
     process.env.YANNEXUS_ENGINE_CLIENT = "acp"
     const endpoint = yield* Standalone.start()
-    const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+    const client = yield* YanNexus.make({ baseUrl: endpoint.url }).pipe(
       Effect.provideServiceEffect(
         HttpClient.HttpClient,
         HttpClient.HttpClient.pipe(
@@ -52,7 +52,7 @@ export default Runtime.handler(
     )
     // Exit directly: closing the scope would wait on the server's graceful shutdown, and its lease pipe ends it anyway.
     yield* Effect.sync(() => {
-      if (failure) process.stderr.write(`opencode acp: ${failure}\n`)
+      if (failure) process.stderr.write(`yannexus-engine acp: ${failure}\n`)
       process.exit(failure ? 1 : 0)
     })
   }),

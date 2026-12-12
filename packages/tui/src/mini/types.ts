@@ -1,4 +1,4 @@
-// Shared type vocabulary for the direct interactive mode (`opencode mini`).
+// Shared type vocabulary for the direct interactive mode (`yannexus mini`).
 //
 // Direct mode uses a split-footer terminal layout: immutable scrollback for the
 // session transcript, and a mutable footer for prompt input, status, and
@@ -14,7 +14,7 @@
 import type {
   FormAnswer,
   FormInfo,
-  OpenCodeClient,
+  YanNexusClient,
   LocationGetOutput,
   LocationRef,
   PermissionRequest,
@@ -111,7 +111,7 @@ export type RunAgent = {
 export type RunReference = ReferenceListOutput["data"][number]
 
 export type RunInput = {
-  sdk: OpenCodeClient
+  sdk: YanNexusClient
   location: LocationGetOutput
   agent: string | undefined
   model: PromptModel | undefined
@@ -390,7 +390,7 @@ export type FooterEvent =
       state: FooterSubagentState
     }
 
-export type PermissionReply = Parameters<OpenCodeClient["permission"]["reply"]>[0]
+export type PermissionReply = Parameters<YanNexusClient["permission"]["reply"]>[0]
 
 export type FormReply = {
   sessionID: string

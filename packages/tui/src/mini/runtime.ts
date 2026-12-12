@@ -1,4 +1,4 @@
-// Top-level orchestrator for `opencode mini`.
+// Top-level orchestrator for `yannexus mini`.
 //
 // Wires the boot sequence, lifecycle (renderer + footer), stream transport,
 // and prompt queue together into a single session loop. The frontend paints
@@ -151,7 +151,7 @@ function formRequestOptions(location: LocationRef | undefined) {
   if (!location) return
   return {
     headers: {
-      "x-opencode-directory": encodeURIComponent(location.directory),
+      "x-yannexus-directory": encodeURIComponent(location.directory),
     },
   }
 }

@@ -39,7 +39,7 @@ const it = testEffect(PluginTestLayer)
 const integrationID = Integration.ID.make(ClaudeProvider.ID)
 const haiku = Model.Ref.make({ providerID: ClaudeProvider.ID, id: Model.ID.make("haiku") })
 
-// The registry outlives the plugin's scope in opencode, so each test closes its own, as an exiting opencode would.
+// The registry outlives the plugin's scope in yannexus, so each test closes its own, as an exiting yannexus would.
 const addPlugin = Effect.fn(function* (io: ClaudeIO.Interface) {
   const registry = ClaudeSessions.registry()
   yield* Effect.addFinalizer(() => registry.close())
@@ -117,7 +117,7 @@ const sonnetCost = Effect.fn(function* (account: AccountInfo, env?: Record<strin
 })
 
 describe("ClaudeAgentPlugin", () => {
-  it.live("skips where opencode cannot start local processes", () =>
+  it.live("skips where yannexus cannot start local processes", () =>
     Effect.gen(function* () {
       const claude = FakeClaude.make([])
       yield* addPlugin(FakeIO.make({ claude })).pipe(
@@ -386,7 +386,7 @@ describe("ClaudeAgentPlugin session hooks", () => {
         undefined,
       ])
 
-      // Compaction keeps OpenCode's summary budget.
+      // Compaction keeps YanNexus's summary budget.
       const compaction = yield* hooks.trigger("session", "compaction", hookEvent(session.id))
       expect(compaction.options.maxTokens).toBe(32_000)
     }),
@@ -407,14 +407,14 @@ describe("ClaudeAgentPlugin session hooks", () => {
     }),
   )
 
-  it.live("passes opencode's instructions to Claude, except the date and environment Claude Code writes itself", () =>
+  it.live("passes yannexus's instructions to Claude, except the date and environment Claude Code writes itself", () =>
     Effect.gen(function* () {
       yield* addPlugin(FakeIO.make({ claude: FakeClaude.make([]) }))
       yield* addAgents
       const hooks = yield* PluginHooks.Service
       const event = hookEvent((yield* newSession).id)
       event.system = [
-        SystemPart.make("OPENCODE-PROMPT"),
+        SystemPart.make("YANNEXUS-PROMPT"),
         {
           ...SystemPart.make("JOINED-INSTRUCTIONS"),
           metadata: {
@@ -505,7 +505,7 @@ describe("ClaudeAgentPlugin provider config", () => {
       )
       expect(TestSessions.text(yield* Effect.promise(() => TestSessions.collect(result.stream)))).toBe("COPPER-OTTER")
 
-      // Model settings override the provider's, and only configured headers are sent, not opencode's own
+      // Model settings override the provider's, and only configured headers are sent, not yannexus's own
       const chat = claude.runs.find((run) => run.args.includes("--include-partial-messages"))!.env
       expect(chat.ANTHROPIC_BASE_URL).toBe("https://haiku-gateway.example")
       expect(chat.ANTHROPIC_AUTH_TOKEN).toBe("config-token")

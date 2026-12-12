@@ -12,12 +12,12 @@ import { WebSearch } from "@yannexus/core/websearch"
 import { Effect, Schema, Stream } from "effect"
 import { host } from "../plugin/host"
 
-/** A connected organization's policy as the OpenCode Console delivers it: an integration config document. */
+/** A connected organization's policy as the YanNexus Console delivers it: an integration config document. */
 export function organizationPolicy(policies: ConfigPolicy.Info[], organization?: string) {
   return new ConfigIntegration.Document({
     type: "document",
-    integrationID: Integration.ID.make("opencode"),
-    connection: { type: "env", name: "OPENCODE_API_KEY" },
+    integrationID: Integration.ID.make("yannexus"),
+    connection: { type: "env", name: "YANNEXUS_API_KEY" },
     organization,
     info: Schema.decodeUnknownSync(Info)({ policies }),
   })
@@ -26,7 +26,7 @@ export function organizationPolicy(policies: ConfigPolicy.Info[], organization?:
 /** Replaces the connected organization's policy, or removes it; publish `Event.Updated` to make plugins reload. */
 export const setOrganizationPolicy = Effect.fn(function* (policies: ConfigPolicy.Info[] | undefined) {
   const config = yield* Config.Service
-  yield* config.integration?.(Integration.ID.make("opencode"), policies && organizationPolicy(policies)) ?? Effect.void
+  yield* config.integration?.(Integration.ID.make("yannexus"), policies && organizationPolicy(policies)) ?? Effect.void
 })
 
 // Exercise the real policy plugin against supplied catalogs without unrelated provider/permission setup.

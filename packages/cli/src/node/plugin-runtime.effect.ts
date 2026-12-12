@@ -12,7 +12,7 @@ import {
 } from "@yannexus/plugin/effect"
 import { Tool } from "@yannexus/schema/tool"
 
-const key = Symbol.for("opencode.plugin.v2.effect")
+const key = Symbol.for("yannexus.plugin.v2.effect")
 ;(globalThis as typeof globalThis & { [key]?: unknown })[key] = {
   Agent,
   Command,

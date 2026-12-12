@@ -15,7 +15,7 @@ import {
 import { Effect } from "effect"
 import { type HttpServerRequest, HttpServerResponse } from "effect/http"
 import { HttpApiSchema } from "effect/http-api"
-import { awaitPlugins, locationErrors, requestRef, response } from "../location"
+import { awaitPlugins, directoryHeader, locationErrors, requestRef, response } from "../location"
 import { missingSession } from "./session-error"
 
 /** `artifacts.*` in the `server.experimental` group. Every route needs experimental.artifacts in the resolved Location. */
@@ -31,7 +31,7 @@ export const makeArtifact = Effect.gen(function* () {
     if (location?.directory !== undefined) return location.directory
     const query = new URL(request.url, "http://localhost").searchParams.get("location[directory]")
     if (query) return query
-    const header = request.headers["x-opencode-directory"]
+    const header = directoryHeader(request.headers)
     if (!header) return undefined
     try {
       return decodeURIComponent(header)

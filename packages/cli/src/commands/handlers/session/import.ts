@@ -1,4 +1,4 @@
-import { OpenCode } from "@yannexus/client"
+import { YanNexus } from "@yannexus/client"
 import { Service } from "@yannexus/client/effect/service"
 import { Session } from "@yannexus/schema/session"
 import { Effect, Option, Schema } from "effect"
@@ -27,7 +27,7 @@ export default Runtime.handler(
       text,
     )
     const server = yield* ServerConnection.resolve()
-    const client = OpenCode.make({
+    const client = YanNexus.make({
       baseUrl: server.endpoint.url,
       headers: Service.headers(server.endpoint),
     })

@@ -1,5 +1,5 @@
 import { expect } from "bun:test"
-import { OpenCode } from "@yannexus/client/effect"
+import { YanNexus } from "@yannexus/client/effect"
 import { ClientApi } from "@yannexus/protocol/client"
 import { Authorization } from "@yannexus/protocol/middleware/authorization"
 import { Event } from "@yannexus/schema/event"
@@ -41,7 +41,7 @@ const fetchLog = (request: Request) => Effect.promise(() => handler(request))
 
 it.live("encodes a mid-stream session log failure as the reserved SSE failure event", () =>
   Effect.gen(function* () {
-    const response = yield* fetchLog(new Request("http://opencode.local/api/experimental/session/ses_test/log"))
+    const response = yield* fetchLog(new Request("http://yannexus.local/api/experimental/session/ses_test/log"))
     const body = yield* Effect.promise(() => response.text())
     expect(response.headers.get("content-type")).toContain("text/event-stream")
     expect(body).toContain("event: effect/http-api/stream/failure")
@@ -57,7 +57,7 @@ it.live("the generated Effect client fails the session log stream with the serve
     )
     const received: unknown[] = []
     const exit = yield* Effect.gen(function* () {
-      const client = yield* OpenCode.make({ baseUrl: "http://opencode.local" })
+      const client = yield* YanNexus.make({ baseUrl: "http://yannexus.local" })
       return yield* client.experimental.session
         .log({ sessionID: Session.ID.make("ses_test") })
         .pipe(Stream.runForEach((item) => Effect.sync(() => received.push(item))))

@@ -98,7 +98,7 @@ describe("FileAccess.resolve", () => {
   it.live("allows a relative path outside the Location but inside the project worktree", () =>
     withTempDir(({ path: directory }) =>
       Effect.gen(function* () {
-        const active = path.join(directory, "packages", "opencode")
+        const active = path.join(directory, "packages", "yannexus")
         yield* Effect.promise(() => fs.mkdir(active, { recursive: true }))
         const access = yield* FileAccess.Service
         const target = yield* access.resolve({ path: "../../README.md" })
@@ -107,7 +107,7 @@ describe("FileAccess.resolve", () => {
           resource: "../../README.md",
         })
         expect(target.externalDirectory).toBeUndefined()
-      }).pipe(provide(path.join(directory, "packages", "opencode"), directory)),
+      }).pipe(provide(path.join(directory, "packages", "yannexus"), directory)),
     ),
   )
 

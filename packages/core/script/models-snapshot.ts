@@ -15,7 +15,7 @@ export async function fetchModelsSnapshot() {
   return validateModelsSnapshot(trim(await response.text()))
 }
 
-// Model fields opencode never reads. Dropping them keeps the bundled copy small; every
+// Model fields yannexus never reads. Dropping them keeps the bundled copy small; every
 // other field, including ones models.dev adds later, is kept as published.
 const UNUSED_MODEL_FIELDS = new Set([
   "description",
@@ -74,7 +74,7 @@ export async function bundledModelsSnapshot() {
 
 export function modelsSnapshotPlugin(text: string): BunPlugin {
   return {
-    name: "opencode-models-snapshot",
+    name: "yannexus-models-snapshot",
     setup(build) {
       build.onLoad({ filter: /models-dev[/\\]snapshot\.txt$/ }, () => ({ contents: text, loader: "text" }))
     },

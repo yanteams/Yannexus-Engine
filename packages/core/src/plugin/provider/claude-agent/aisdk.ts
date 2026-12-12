@@ -18,7 +18,7 @@ export const register = Effect.fn("ClaudeAISDK.register")(function* (ctx: Contex
     (evt) =>
       Effect.sync(() => {
         if (evt.package !== ClaudeProvider.PACKAGE) return
-        // opencode spreads the model's settings into options, next to the configured headers and body
+        // yannexus spreads the model's settings into options, next to the configured headers and body
         const connection = ClaudeQueryOptions.connectionEnv({
           settings: evt.options,
           headers: evt.options.headers,

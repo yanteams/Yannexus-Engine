@@ -138,8 +138,8 @@ await Effect.runPromise(
           typeReferences: effectTypeReferences,
           outputTypes: {
             "event.subscribe": {
-              name: "OpenCodeEvent",
-              import: 'import type { OpenCodeEvent } from "@yannexus/protocol/groups/event"',
+              name: "YanNexusEvent",
+              import: 'import type { YanNexusEvent } from "@yannexus/protocol/groups/event"',
             },
           },
         }),

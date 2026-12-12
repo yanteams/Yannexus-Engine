@@ -894,15 +894,15 @@ Earlier work
     ])
   })
 
-  test("replays flat state under an OpenCode hosted model's route key", () => {
-    const opencode = Model.Ref.make({ id: Model.ID.make("claude-fable-5"), providerID: Provider.ID.opencode })
+  test("replays flat state under an YanNexus hosted model's route key", () => {
+    const yannexus = Model.Ref.make({ id: Model.ID.make("claude-fable-5"), providerID: Provider.ID.yannexus })
     const messages = toLLMMessages(
       [
         SessionMessage.Assistant.make({
-          id: id("assistant-opencode-reasoning"),
+          id: id("assistant-yannexus-reasoning"),
           type: "assistant",
           agent: build,
-          model: opencode,
+          model: yannexus,
           content: [
             SessionMessage.AssistantReasoning.make({
               type: "reasoning",
@@ -913,7 +913,7 @@ Earlier work
           time: { created, completed: created },
         }),
       ],
-      opencode,
+      yannexus,
       "anthropic",
     )
 

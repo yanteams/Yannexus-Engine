@@ -7,7 +7,7 @@ import { Provider } from "../../provider.js"
 import { credentialSettings, metadataSettings } from "./credential-settings.js"
 
 // Ambient inputs the AWS default credential chain can turn into credentials
-// without any key stored in opencode. Mirrors the presence checks the AWS CLI
+// without any key stored in yannexus. Mirrors the presence checks the AWS CLI
 // and SDK use before consulting shared config.
 const CHAIN_ENV = [
   "AWS_PROFILE",
@@ -21,7 +21,7 @@ const isBedrock = (item: { readonly package: string }) =>
   item.package.startsWith("@yannexus/ai/providers/amazon-bedrock")
 
 export const AmazonBedrockPlugin = define({
-  id: "opencode.provider.amazon.bedrock",
+  id: "yannexus.provider.amazon.bedrock",
   effect: Effect.fn(function* (ctx) {
     const fs = yield* FSUtil.Service
     const paths = [

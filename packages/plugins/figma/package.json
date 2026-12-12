@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@yannexus/plugin-figma",
   "version": "2.2.6",
-  "description": "Figma MCP integration and official Figma skills for OpenCode",
+  "description": "Figma MCP integration and official Figma skills for YanNexus",
   "type": "module",
   "license": "MIT",
   "repository": {

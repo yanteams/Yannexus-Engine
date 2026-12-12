@@ -18,7 +18,7 @@ import { KV } from "./kv.js"
 import snapshotText from "./models-dev/snapshot.txt" with { type: "text" }
 import { isV1, toV2 } from "./models-dev/v1.js"
 
-// Only the fields opencode reads are decoded. Unknown keys are ignored, and a model that
+// Only the fields yannexus reads are decoded. Unknown keys are ignored, and a model that
 // doesn't match is skipped rather than failing the whole catalog.
 const Price = Money.USDPerMillionTokens
 const CacheWrite = Schema.Union([Price, Schema.Record(Schema.String, Price)])
@@ -125,7 +125,7 @@ const SourceProvider = Schema.Struct({
   models: Schema.Record(Schema.String, Schema.Unknown),
 })
 
-// The model types opencode keeps. Only chat models are offered for sessions; the others are listed on request.
+// The model types yannexus keeps. Only chat models are offered for sessions; the others are listed on request.
 const TYPES: readonly string[] = ["chat", "decision", "image"]
 
 const ContextCondition = Schema.Struct({ gt: Schema.optional(Schema.Finite), gte: Schema.optional(Schema.Finite) })
@@ -170,7 +170,7 @@ const BUILDS_OWN_URL = new Set([
   "aisdk:watsonx-ai-provider",
 ])
 
-// Hosted model services of the upstream OpenCode project; YanNexus does not offer them.
+// Hosted model services of the upstream YanNexus project; YanNexus does not offer them.
 const EXCLUDED_PROVIDERS = new Set(["opencode", "opencode-go"])
 
 const normalize = Effect.fnUntraced(function* (catalog: Record<string, unknown>) {
@@ -245,7 +245,7 @@ function entries<A>(record: Record<string, unknown> | undefined, decode: (input:
 
 function route(providerID: Provider.ID, model: SourceModel, unknown: Set<string>): Route | undefined {
   // A chat model uses its first API with a package. Other types (image, decision…) only run through the
-  // opencode entrypoint for their type (`providers/<P>/images`) that this build can load, and are skipped
+  // yannexus entrypoint for their type (`providers/<P>/images`) that this build can load, and are skipped
   // without one: a chat entrypoint loads a chat model, which can't generate images or decisions.
   const apis = entries(model.api, decodeApi).map(
     ([protocol, entry]) => [protocol, entry, loadable(entry.sdk?.opencodeai, unknown)] as const,
@@ -308,7 +308,7 @@ const COMPATIBLE = new Set(["@yannexus/ai/providers/openai-compatible", "@yannex
 const zero = Money.USDPerMillionTokens.zero
 
 // Only per-token text prices are kept: per-image, per-second and similar prices have
-// no place in opencode's cost yet. Context overrides become tiers; other conditions
+// no place in yannexus's cost yet. Context overrides become tiers; other conditions
 // (service tier, time of day…) are left out.
 function cost(input: SourceCost | undefined): Model.Info["cost"] {
   const text = input?.text
@@ -351,7 +351,7 @@ function cost(input: SourceCost | undefined): Model.Info["cost"] {
   return [base, ...tiers.values()]
 }
 
-// opencode has one cache write price: the first TTL listed, else the explicit cache's.
+// yannexus has one cache write price: the first TTL listed, else the explicit cache's.
 function cacheWrite(cache: typeof CachePrices.Type | undefined) {
   const first = (write: typeof CacheWrite.Type | undefined) =>
     typeof write === "object" ? Object.values(write)[0] : write
@@ -395,12 +395,12 @@ function factorAt(factor: Factor, path: readonly string[]): number {
   )
   if (node === undefined) return 1
   if (typeof node === "number") return node
-  // A cache write factor is keyed by TTL; opencode keeps the first one.
+  // A cache write factor is keyed by TTL; yannexus keeps the first one.
   const first = Object.values(node)[0]
   return typeof first === "number" ? first : 1
 }
 
-// v2 lists exact MIME types; opencode's capabilities use the broad kind.
+// v2 lists exact MIME types; yannexus's capabilities use the broad kind.
 function modality(value: string) {
   if (value === "application/pdf") return "pdf"
   const kind = value.split("/")[0]
@@ -496,7 +496,7 @@ const CacheMeta = Schema.Struct({
 })
 const defaultSource = "https://models.opencode.ai"
 
-// The experimental v2 API, limited to the model types opencode keeps.
+// The experimental v2 API, limited to the model types yannexus keeps.
 export const catalogPath = `/experimental/v2.0/api.json?type=${TYPES.join(",")}`
 
 export const decodeSnapshot = (text: string) => decodeCatalog(text).pipe(Effect.flatMap(normalize))

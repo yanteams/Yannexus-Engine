@@ -1,7 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@yannexus/client"
+import { YanNexus } from "@yannexus/client"
 import { Database } from "@yannexus/core/database/database"
 import { Job } from "@yannexus/core/job"
 import { Session } from "@yannexus/core/session"
@@ -12,8 +12,8 @@ import { it } from "../../core/test/lib/effect"
 import { ServerFetch } from "../src/fetch"
 
 const client = (handler: (request: Request) => Promise<Response>) =>
-  OpenCode.make({
-    baseUrl: "http://opencode.local",
+  YanNexus.make({
+    baseUrl: "http://yannexus.local",
     fetch: Object.assign((input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)), {
       preconnect: fetch.preconnect,
     }),
@@ -21,7 +21,7 @@ const client = (handler: (request: Request) => Promise<Response>) =>
 
 it.live("lists background jobs by session, kind, and descendants until completion notice clears them", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-job-api-")).path
+    const dir = (yield* tmpdirScoped("yannexus-job-api-")).path
     const global = path.join(dir, "global")
     const project = path.join(dir, "project")
     yield* Effect.promise(() => Promise.all([global, project].map((item) => fs.mkdir(item, { recursive: true }))))
@@ -38,7 +38,7 @@ it.live("lists background jobs by session, kind, and descendants until completio
     const handler = yield* ServerFetch.make(
       {
         app: { version: "test" },
-        database: { path: path.join(dir, "opencode.db") },
+        database: { path: path.join(dir, "yannexus.db") },
         config: { directory: global, project: false, claude: false },
         models: { fetch: false },
         fs: { filewatcher: false },

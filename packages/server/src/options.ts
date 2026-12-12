@@ -26,7 +26,7 @@ export const ServerOptions = Schema.Struct({
   ),
   models: Schema.optional(ModelsDev.Options),
   /**
-   * Replaces `globalThis.fetch` for OpenCode's own HTTP requests: OpenCode Console config, model requests, web fetch
+   * Replaces `globalThis.fetch` for YanNexus's own HTTP requests: YanNexus Console config, model requests, web fetch
    * and search, well-known config, and remote MCP servers. Agent code in Code Mode keeps `globalThis.fetch`. For
    * example, a Cloudflare Worker can route requests through a Service Binding.
    */

@@ -1,5 +1,5 @@
 import { Service, type Endpoint, type EnsureOptions } from "@yannexus/client/effect/service"
-import { ClientError, isUnauthorizedError, OpenCode } from "@yannexus/client/promise"
+import { ClientError, isUnauthorizedError, YanNexus } from "@yannexus/client/promise"
 import { YANNEXUS_ENGINE_VERSION } from "../version"
 import { Effect, Option, Redacted } from "effect"
 import { Server as ServerFlag, Standalone as StandaloneFlag } from "../commands/commands"
@@ -37,7 +37,7 @@ export const resolve = Effect.fn("cli.server-connection.resolve")(function* (arg
       url: server,
       auth: password ? { type: "basic" as const, username: "yannexus", password: Redacted.value(password) } : undefined,
     } satisfies Endpoint
-    const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+    const client = YanNexus.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
     const health = yield* Effect.tryPromise({
       try: () => client.server.info({ signal: AbortSignal.timeout(5_000) }),
       catch: (cause) => connectError(endpoint, cause),
@@ -82,7 +82,7 @@ export const shutdownPersistentPty = Effect.fn("cli.server-connection.shutdown-p
 ) {
   const endpoint = yield* Service.discover({ ...options, version: undefined })
   if (!endpoint) return
-  const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+  const client = YanNexus.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
   yield* Effect.tryPromise(() => client.experimental.persistentPty.shutdown())
 })
 

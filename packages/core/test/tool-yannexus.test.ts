@@ -11,7 +11,7 @@ import { Provider } from "@yannexus/core/provider"
 import { AbsolutePath } from "@yannexus/core/schema"
 import { Session } from "@yannexus/core/session"
 import { Tool } from "@yannexus/core/tool"
-import { OpenCodeTools } from "@yannexus/core/tool/plugin/opencode"
+import { YanNexusTools } from "@yannexus/core/tool/plugin/yannexus"
 import { WorktreeTable } from "@yannexus/core/worktree/sql"
 import { WorktreeStrategies } from "@yannexus/core/worktree/strategies"
 import { Model } from "@yannexus/schema/model"
@@ -73,7 +73,7 @@ it.effect("groups available models by provider with paging", () =>
         model.enabled = false
       })
     })
-    yield* OpenCodeTools.Plugin.effect(pluginHost)
+    yield* YanNexusTools.Plugin.effect(pluginHost)
     // The caller runs on `test`, which sorts first despite `other` coming earlier alphabetically.
     const session = yield* sessions.create({
       location: Location.Ref.make({ directory: location.directory }),
@@ -88,7 +88,7 @@ it.effect("groups available models by provider with paging", () =>
           type: "tool-call",
           id: `call-${JSON.stringify(input)}`,
           name: "execute",
-          input: { code: `return await tools.opencode.models(${JSON.stringify(input)})` },
+          input: { code: `return await tools.yannexus.models(${JSON.stringify(input)})` },
         },
       }).pipe(Effect.map((result) => JSON.parse(result.content?.[0]?.type === "text" ? result.content[0].text : "")))
 
@@ -188,7 +188,7 @@ worktreeIt.live("creates, lists, and removes worktrees for the plugin's project"
       .run()
       .pipe(Effect.orDie)
     yield* strategies.transform((editor) => editor.configure({ directory: AbsolutePath.make(parent.path) }))
-    yield* OpenCodeTools.Plugin.effect(yield* PluginHost.make(plugins, "test"))
+    yield* YanNexusTools.Plugin.effect(yield* PluginHost.make(plugins, "test"))
     const session = yield* sessions.create({ location: Location.Ref.make({ directory: location.directory }) })
     const registry = yield* Tool.Service
     const program = (code: string) =>
@@ -198,7 +198,7 @@ worktreeIt.live("creates, lists, and removes worktrees for the plugin's project"
         call: { type: "tool-call", id: `call-${code}`, name: "execute", input: { code } },
       })
     const call = (name: string, input: Record<string, unknown>) =>
-      program(`return await tools.opencode.${name}(${JSON.stringify(input)})`)
+      program(`return await tools.yannexus.${name}(${JSON.stringify(input)})`)
     const run = (name: string, input: Record<string, unknown>) =>
       call(name, input).pipe(
         Effect.map((result) => JSON.parse(result.content?.[0]?.type === "text" ? result.content[0].text : "")),
@@ -239,7 +239,7 @@ worktreeIt.live("creates, lists, and removes worktrees for the plugin's project"
     })
     expect(
       yield* program(
-        `try { await tools.opencode.worktree_remove(${JSON.stringify({ directory })}) } catch (error) { return error.message }`,
+        `try { await tools.yannexus.worktree_remove(${JSON.stringify({ directory })}) } catch (error) { return error.message }`,
       ),
     ).toMatchObject({ content: [{ type: "text", text: "Keep this worktree" }] })
     expect(yield* Effect.promise(() => Bun.file(path.join(directory, ".git")).exists())).toBe(true)

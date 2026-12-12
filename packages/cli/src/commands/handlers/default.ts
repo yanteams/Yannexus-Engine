@@ -12,7 +12,7 @@ import { Npm } from "@yannexus/util/npm"
 import { YANNEXUS_ENGINE_ARTIFACT, YANNEXUS_ENGINE_CHANNEL, YANNEXUS_ENGINE_HIGHLIGHTS, YANNEXUS_ENGINE_VERSION } from "../../version"
 import { Env } from "../../env"
 import { Service } from "@yannexus/client/effect/service"
-import { OpenCode } from "@yannexus/client/promise"
+import { YanNexus } from "@yannexus/client/promise"
 import { findSession } from "../../session-target"
 import { errorMessage } from "../../util/error"
 
@@ -47,7 +47,7 @@ export default Runtime.handler(Commands, (input) =>
       },
     }).pipe(
       Effect.tapError(() =>
-        Effect.promise(() => preflight.fail("OpenCode update could not start the new background service")),
+        Effect.promise(() => preflight.fail("YanNexus update could not start the new background service")),
       ),
     )
     const session = Option.getOrUndefined(input.session)
@@ -56,7 +56,7 @@ export default Runtime.handler(Commands, (input) =>
       session !== undefined &&
       (yield* Effect.tryPromise({
         try: () =>
-          findSession(OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }), session),
+          findSession(YanNexus.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }), session),
         catch: (cause) => new Error(errorMessage(cause)),
       })) !== undefined
     const updater = yield* Updater.Service

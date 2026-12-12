@@ -1,5 +1,5 @@
 import { Service, type Endpoint } from "@yannexus/client/effect/service"
-import { OpenCode, type SessionMessageAssistantTool } from "@yannexus/client/promise"
+import { YanNexus, type SessionMessageAssistantTool } from "@yannexus/client/promise"
 import { FSUtil } from "@yannexus/util/fs-util"
 import { noTimeoutFetch } from "@yannexus/util/no-timeout-fetch"
 import { open } from "node:fs/promises"
@@ -76,7 +76,7 @@ async function run(input: RunCommandInput, signal: AbortSignal) {
 }
 
 async function execute(input: RunCommandInput, prepared: Prepared, endpoint: Endpoint, signal: AbortSignal) {
-  const client = OpenCode.make({
+  const client = YanNexus.make({
     baseUrl: endpoint.url,
     headers: Service.headers(endpoint),
     // Bun's default five-minute deadline terminates the event stream used by long-running sessions.

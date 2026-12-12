@@ -145,7 +145,7 @@ function makeRoutes<AuthError, AuthServices>(
     Mcp.node.replace(
       Mcp.configured({
         clientInfo: {
-          name: "opencode",
+          name: "yannexus",
           version: options.app?.version ?? "unknown",
         },
       }),

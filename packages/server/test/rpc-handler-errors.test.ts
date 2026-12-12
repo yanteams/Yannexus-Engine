@@ -52,7 +52,7 @@ for (const method of ["handler", "schema"] as const) {
       const handler = Context.get(context, HttpRouter.HttpRouter)
         .asHttpEffect()
         .pipe(HttpEffect.toWebHandlerWith(context))
-      const url = new URL(`/api/rpc/broken/${method}`, "http://opencode.local")
+      const url = new URL(`/api/rpc/broken/${method}`, "http://yannexus.local")
       url.searchParams.set("location[directory]", directory.path)
       const response = yield* Effect.promise(() =>
         handler(

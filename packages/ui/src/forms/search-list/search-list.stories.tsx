@@ -20,7 +20,7 @@ function SearchListStory(props: { sections: number; rows: number; sticky: boolea
           id: `${section}-${index}`,
           section,
           title: `${words[(index + s) % words.length]} ${index + 1}`,
-          description: section === "Sessions" ? "opencode" : section,
+          description: section === "Sessions" ? "yannexus" : section,
           keybind: section === "Commands" && index < 3 ? ["⌥", index % 2 ? "↓" : "↑"] : undefined,
         }),
       ),

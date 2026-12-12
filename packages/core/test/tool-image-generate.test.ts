@@ -15,7 +15,7 @@ import { Session } from "@yannexus/core/session"
 import { SessionEvent } from "@yannexus/core/session/event"
 import { Tool } from "@yannexus/core/tool"
 import { ImageGenerateTool } from "@yannexus/core/tool/plugin/image-generate"
-import { OpenCodeTools } from "@yannexus/core/tool/plugin/opencode"
+import { YanNexusTools } from "@yannexus/core/tool/plugin/yannexus"
 import { Document, Event, Info } from "@yannexus/schema/config"
 import { ConfigExperimental } from "@yannexus/schema/config/experimental"
 import type { ImageRequest, ImageResult } from "@yannexus/schema/generate"
@@ -98,7 +98,7 @@ const setup = (providerID = "test") =>
     const location = yield* Location.Service
     const host = yield* PluginHost.make(plugins, "test")
     yield* ImageGenerateTool.Plugin.effect(host)
-    yield* OpenCodeTools.Plugin.effect(host)
+    yield* YanNexusTools.Plugin.effect(host)
     const session = yield* sessions.create({
       location: Location.Ref.make({ directory: location.directory }),
       model: Model.Ref.make({ providerID: Provider.ID.make(providerID), id: Model.ID.make("chat") }),
@@ -487,7 +487,7 @@ describe("experimental_image_generate", () => {
             type: "tool-call",
             id: `models-${JSON.stringify(input)}`,
             name: "execute",
-            input: { code: `return await tools.opencode.models(${JSON.stringify(input)})` },
+            input: { code: `return await tools.yannexus.models(${JSON.stringify(input)})` },
           },
         }).pipe(
           Effect.map((result) =>

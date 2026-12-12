@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import type { OpenCodeEvent } from "@yannexus/client"
+import type { YanNexusEvent } from "@yannexus/client"
 import { createData, createSessionRetention } from "@yannexus/client/solid"
 import { createGlobalEmitter } from "@solid-primitives/event-bus"
 import { createRoot, createSignal } from "solid-js"
@@ -8,7 +8,7 @@ import { createApi, createFetch, directory, json } from "../fixture/tui-client"
 function setup(options: { keep?: string[]; current?: string; limit?: number } = {}) {
   return createRoot((dispose) => {
     const events = createGlobalEmitter<{
-      [Type in OpenCodeEvent["type"]]: Extract<OpenCodeEvent, { type: Type }>
+      [Type in YanNexusEvent["type"]]: Extract<YanNexusEvent, { type: Type }>
     }>()
     const api = createApi(
       createFetch((url) => {

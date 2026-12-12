@@ -904,15 +904,15 @@ describe("ShellTool", () => {
             const sessions = yield* Session.Service
             yield* sessions.environment({
               sessionID,
-              variables: { AGENT: "0", OPENCODE: "0", AI_AGENT: "", YANNEXUS_ENGINE_SESSION_ID: "stale" },
+              variables: { AGENT: "0", YANNEXUS: "0", AI_AGENT: "", YANNEXUS_ENGINE_SESSION_ID: "stale" },
             })
             const command = isWindows
-              ? '[Console]::Out.Write("$env:AGENT|$env:OPENCODE|$env:AI_AGENT|$env:YANNEXUS_ENGINE_SESSION_ID")'
-              : 'printf %s "$AGENT|$OPENCODE|$AI_AGENT|$YANNEXUS_ENGINE_SESSION_ID"'
+              ? '[Console]::Out.Write("$env:AGENT|$env:YANNEXUS|$env:AI_AGENT|$env:YANNEXUS_ENGINE_SESSION_ID")'
+              : 'printf %s "$AGENT|$YANNEXUS|$AI_AGENT|$YANNEXUS_ENGINE_SESSION_ID"'
             const settled = yield* executeTool(registry, call({ command }))
 
             expect(settled.status).toBe("completed")
-            expect(settled.content?.[0]).toEqual({ type: "text", text: `1|1|opencode|${sessionID}` })
+            expect(settled.content?.[0]).toEqual({ type: "text", text: `1|1|yannexus|${sessionID}` })
           }),
         )
       }),
@@ -1162,7 +1162,7 @@ describe("ShellTool", () => {
           name: `test/shell-plugins-${channel}`,
           layer: Layer.effectDiscard(
             registerToolPlugin(ShellTool.Plugin, {
-              app: { name: "opencode", version: "test", channel },
+              app: { name: "yannexus", version: "test", channel },
             }),
           ),
           deps: [

@@ -3,13 +3,13 @@ import { Model } from "../../model.js"
 import { define } from "@yannexus/plugin/effect/plugin"
 
 export const OpenRouterPlugin = define({
-  id: "opencode.provider.openrouter",
+  id: "yannexus.provider.openrouter",
   effect: Effect.fn(function* (ctx) {
     yield* ctx.provider.transform((evt) => {
       for (const item of evt.list()) {
         if (item.provider.package !== "@yannexus/ai/providers/openrouter") continue
         evt.update(item.provider.id, (provider) => {
-          provider.headers = { ...provider.headers, "HTTP-Referer": "https://opencode.ai/", "X-Title": "opencode" }
+          provider.headers = { ...provider.headers, "HTTP-Referer": "https://github.com/yanteams/Yannexus-Engine", "X-Title": "YanNexus" }
         })
       }
     })

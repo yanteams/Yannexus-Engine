@@ -4,12 +4,12 @@ import type { Credential } from "./credential.js"
 
 export const defaultServer = "https://opencode.ai/console"
 
-/** The OpenCode Console a credential signed in to. */
+/**
+ * The OpenCode Console a credential signed in to. Engine YanNexus không có cách kết nối Console
+ * (đã gỡ nhà cung cấp opencode), nên phần này chỉ chạy với credential nhập tay.
+ */
 export function server(value: Credential.Value) {
-  const server = typeof value.metadata?.server === "string" ? value.metadata.server : defaultServer
-  // Credentials saved before August 2026 store the retired console.opencode.ai host, which maps path-for-path onto
-  // the default server; rewriting it lets that host be shut down without forcing those users to reconnect.
-  return server.replace(/^https:\/\/console\.opencode\.ai(?=\/|$)/, defaultServer)
+  return typeof value.metadata?.server === "string" ? value.metadata.server : defaultServer
 }
 
 /** Authenticates a Console request as the credential's member, in the workspace the sign-in chose. */

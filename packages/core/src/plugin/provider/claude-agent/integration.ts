@@ -42,7 +42,7 @@ export const register = Effect.fn("ClaudeIntegration.register")(function* (
     Effect.forkScoped,
   )
 
-  // Check again when the user connects. opencode keeps a problem per connection, so a new connection starts with
+  // Check again when the user connects. yannexus keeps a problem per connection, so a new connection starts with
   // none, and the user may have just run `claude auth login`.
   yield* ProviderRefresh.onSwitch(ClaudeProvider.ID, status.refresh())
 })

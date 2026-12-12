@@ -8,9 +8,9 @@
   "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "bun run --cwd packages/cli src/index.ts",
-    "dev:live": "sh -c 'YANNEXUS_ENGINE_TUI_CHANNEL=dev YANNEXUS_ENGINE_PASSWORD=\"$(opencode service get password)\" exec bun run dev \"$@\" --server \"$(opencode service status)\"' --",
+    "dev:live": "sh -c 'YANNEXUS_ENGINE_TUI_CHANNEL=dev YANNEXUS_ENGINE_PASSWORD=\"$(yannexus-engine service get password)\" exec bun run dev \"$@\" --server \"$(yannexus-engine service status)\"' --",
     "dev:vite": "bun run --cwd packages/cli --conditions=browser dev/vite.ts",
-    "dev:vite:live": "sh -c 'YANNEXUS_ENGINE_TUI_CHANNEL=dev YANNEXUS_ENGINE_PASSWORD=\"$(opencode service get password)\" exec bun run dev:vite \"$@\" --server \"$(opencode service status)\"' --",
+    "dev:vite:live": "sh -c 'YANNEXUS_ENGINE_TUI_CHANNEL=dev YANNEXUS_ENGINE_PASSWORD=\"$(yannexus-engine service get password)\" exec bun run dev:vite \"$@\" --server \"$(yannexus-engine service status)\"' --",
     "lint": "oxlint",
     "lint:changed": "bun script/lint-changed.ts",
     "lint:effect-patterns": "ast-grep scan -c script/ast-grep/sgconfig.yml packages/util/src packages/core/src packages/server/src packages/protocol/src packages/cli/src",
@@ -175,7 +175,6 @@
     "@corvu/drawer@0.2.4": "patches/@corvu%2Fdrawer@0.2.4.patch",
     "app-builder-lib@26.15.7": "patches/app-builder-lib@26.15.7.patch",
     "electron-updater@6.8.9": "patches/electron-updater@6.8.9.patch",
-    "@pierre/trees@1.0.0-beta.6": "patches/@pierre%2Ftrees@1.0.0-beta.6.patch",
-    "@brendonovich/vite-plugin-opencode@0.1.3": "patches/@brendonovich%2Fvite-plugin-opencode@0.1.3.patch"
+    "@pierre/trees@1.0.0-beta.6": "patches/@pierre%2Ftrees@1.0.0-beta.6.patch"
   }
 }

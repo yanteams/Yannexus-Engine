@@ -30,7 +30,7 @@ test("prints the snapshot path from the registered server without replacing it",
     stdout: "/server/log/heap-1-2.heapsnapshot",
   })
   expect(requests).toEqual([
-    { method: "POST", path: "/api/debug/heap-dump", authorization: `Basic ${btoa("opencode:secret")}` },
+    { method: "POST", path: "/api/debug/heap-dump", authorization: `Basic ${btoa("yannexus:secret")}` },
   ])
   expect(await Bun.file(registration.file).json()).toEqual(registration.info)
 })
@@ -69,7 +69,7 @@ test("fails without starting a server when none is registered", async () => {
 
   expect(result.stderr).toContain("No background server is running")
   expect(result.code).toBe(1)
-  expect(await Bun.file(path.join(root.path, "state", "opencode", ServiceConfig.filename())).exists()).toBe(false)
+  expect(await Bun.file(path.join(root.path, "state", "yannexus", ServiceConfig.filename())).exists()).toBe(false)
 })
 
 test("explains when the server predates heap dumps", async () => {
@@ -99,7 +99,7 @@ function fake(handle: (request: Request) => Response) {
 }
 
 async function register(root: string, url: string) {
-  const file = path.join(root, "state", "opencode", ServiceConfig.filename())
+  const file = path.join(root, "state", "yannexus", ServiceConfig.filename())
   const info = { version: YANNEXUS_ENGINE_VERSION, url, pid: process.pid, password: "secret" }
   await fs.mkdir(path.dirname(file), { recursive: true })
   await fs.writeFile(file, JSON.stringify(info))

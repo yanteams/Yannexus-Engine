@@ -1,5 +1,5 @@
 import { Service, type Endpoint } from "@yannexus/client/effect/service"
-import { ClientError, OpenCode, type OpenCodeClient } from "@yannexus/client/promise"
+import { ClientError, YanNexus, type YanNexusClient } from "@yannexus/client/promise"
 import type { MiniFrontendInput } from "@yannexus/tui/mini"
 import { noTimeoutFetch } from "@yannexus/util/no-timeout-fetch"
 import { setTimeout } from "node:timers/promises"
@@ -44,7 +44,7 @@ export async function runMini(input: MiniCommandInput) {
       const requested = parseModel(input.model)
       const model = requested ? { providerID: requested.providerID, modelID: requested.id } : undefined
       const prepare = prepareTarget(input.agent)
-      const resolveTarget = async (initial: OpenCodeClient, signal: AbortSignal) => {
+      const resolveTarget = async (initial: YanNexusClient, signal: AbortSignal) => {
         const resolved = await resolveMiniTarget({
           sdk: initial,
           reconnect: connection.reconnect,
@@ -80,7 +80,7 @@ export async function runMini(input: MiniCommandInput) {
         }
       }
       const create = (
-        client: OpenCodeClient,
+        client: YanNexusClient,
         next: {
           location: { directory: string }
           agent: string | undefined
@@ -138,7 +138,7 @@ export async function runMini(input: MiniCommandInput) {
 /** @internal Exported for CLI boundary tests. */
 export function createMiniConnection(input: MiniCommandInput["server"]) {
   const make = (endpoint: Endpoint) =>
-    OpenCode.make({
+    YanNexus.make({
       baseUrl: endpoint.url,
       headers: Service.headers(endpoint),
       // Session waits can remain idle until background work finishes.
@@ -158,10 +158,10 @@ export function createMiniConnection(input: MiniCommandInput["server"]) {
 
 /** @internal Exported for reconnect lifecycle tests. */
 export async function resolveMiniTarget<A>(input: {
-  sdk: OpenCodeClient
-  reconnect?: (signal: AbortSignal) => Promise<OpenCodeClient>
+  sdk: YanNexusClient
+  reconnect?: (signal: AbortSignal) => Promise<YanNexusClient>
   signal: AbortSignal
-  resolve: (sdk: OpenCodeClient) => Promise<A>
+  resolve: (sdk: YanNexusClient) => Promise<A>
 }) {
   let sdk = input.sdk
   while (true) {
@@ -183,7 +183,7 @@ export async function resolveMiniTarget<A>(input: {
 }
 
 export function validateMiniTerminal() {
-  if (!process.stdout.isTTY) fail("opencode mini requires a TTY stdout")
+  if (!process.stdout.isTTY) fail("yannexus mini requires a TTY stdout")
 }
 
 /** @internal Exported for testing. */

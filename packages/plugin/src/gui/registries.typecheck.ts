@@ -63,7 +63,7 @@ const seeds = { ...palette, interactive: "#88c0d0", diffAdd: "#a3be8c", diffDele
 
 // Typed like an imported theme file: JSON modules widen every color to `string`.
 const file = {
-  $schema: "https://opencode.ai/desktop-theme.json",
+  $schema: "https://raw.githubusercontent.com/yanteams/Yannexus-Engine/main/packages/ui/src/theme/desktop-theme.schema.json",
   name: "Nord",
   id: "nord",
   light: { palette, overrides: { "syntax-keyword": "var(--text-strong)" } },

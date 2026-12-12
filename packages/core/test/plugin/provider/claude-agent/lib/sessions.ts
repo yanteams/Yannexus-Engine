@@ -53,7 +53,7 @@ export const start = Effect.fn(function* (claude: FakeClaude.Fake, saved = stora
     io,
     status: yield* ClaudeStatus.make(io, () => Effect.succeed({})),
     storage: saved,
-    directory: "/tmp/opencode",
+    directory: "/tmp/yannexus",
   }
   const sessions = yield* registry.attach(input)
   return { registry, input, sessions, model: yield* model(sessions), storage: saved }

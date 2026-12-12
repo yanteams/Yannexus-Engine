@@ -3,7 +3,7 @@ import { define } from "@yannexus/plugin/effect/plugin"
 import { Integration } from "../../integration.js"
 
 export const LLMGatewayPlugin = define({
-  id: "opencode.provider.llmgateway",
+  id: "yannexus.provider.llmgateway",
   effect: Effect.fn(function* (ctx) {
     const integrations = yield* Integration.Service
     const configured = new Set((yield* integrations.list()).map((integration) => integration.id))
@@ -16,9 +16,9 @@ export const LLMGatewayPlugin = define({
         evt.update(item.provider.id, (provider) => {
           provider.headers = {
             ...provider.headers,
-            "HTTP-Referer": "https://opencode.ai/",
-            "X-Title": "opencode",
-            "X-Source": "opencode",
+            "HTTP-Referer": "https://github.com/yanteams/Yannexus-Engine",
+            "X-Title": "yannexus",
+            "X-Source": "yannexus",
           }
         })
       }

@@ -269,7 +269,7 @@ describe("SessionRunnerLLM recorded", () => {
         "gen_ai.usage.input_tokens": 465,
         "gen_ai.usage.output_tokens": 2,
       })
-      expect(attempt?.attributes.get("opencode.llm.first_output_ms")).toBeNumber()
+      expect(attempt?.attributes.get("yannexus.llm.first_output_ms")).toBeNumber()
     }).pipe(Effect.withSpan("fixture.request")),
   )
 })

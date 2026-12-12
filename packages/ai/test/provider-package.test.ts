@@ -133,7 +133,7 @@ describe("provider package entrypoints", () => {
     const settings = {
       apiKey: "fixture",
       baseURL: "https://gateway.example/v1",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yannexus" },
       body: { service_tier: "priority" },
     }
     const routes = ["minimax-messages", "minimax-messages", "minimax-chat", "minimax-responses"]
@@ -185,7 +185,7 @@ describe("provider package entrypoints", () => {
     const settings = {
       apiKey: "fixture",
       baseURL: "https://provider.example.test/v1/",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yannexus" },
       body: { service_tier: "priority" },
       reasoningEffort: "high" as const,
     }
@@ -207,13 +207,13 @@ describe("provider package entrypoints", () => {
       const selected = provider.model("provider-model", {
         accountId: "account",
         apiKey: "fixture",
-        headers: { "x-application": "opencode" },
+        headers: { "x-application": "yannexus" },
         body: { custom: true },
         reasoningEffort: "high",
       })
       expect(selected.provider).toBe(provider.id)
       expect(selected.route.endpoint.baseURL).toBe(provider.baseURL({ accountId: "account" }))
-      expect(selected.options?.headers).toMatchObject({ "x-application": "opencode" })
+      expect(selected.options?.headers).toMatchObject({ "x-application": "yannexus" })
       expect(selected.options?.http?.body).toEqual({ custom: true })
       expect(selected.options?.providerOptions).toEqual({ reasoningEffort: "high" })
     }
@@ -225,7 +225,7 @@ describe("provider package entrypoints", () => {
     const settings = {
       apiKey: "fixture",
       baseURL: "https://provider.example.test/v1",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yannexus" },
       body: { service_tier: "priority" },
     }
     const openrouter = OpenRouter.model("anthropic/claude-sonnet-4", {
@@ -250,13 +250,13 @@ describe("provider package entrypoints", () => {
     const selected = model("gpt-5", {
       apiKey: "fixture",
       baseURL: "https://api.openai.test/v1",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yannexus" },
       body: { service_tier: "priority" },
       unrelatedInheritedSetting: true,
     })
 
     expect(selected.route.id).toBe("openai-responses")
-    expect(selected.options?.headers).toEqual({ "x-application": "opencode" })
+    expect(selected.options?.headers).toEqual({ "x-application": "yannexus" })
     expect(selected.options?.http?.body).toEqual({ service_tier: "priority" })
   })
 
@@ -266,7 +266,7 @@ describe("provider package entrypoints", () => {
       apiKey: "fixture",
       baseURL: "https://responses.example.test/v1",
       provider: "example",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yannexus" },
       body: { service_tier: "priority" },
       reasoningEffort: "low",
       store: true,
@@ -278,7 +278,7 @@ describe("provider package entrypoints", () => {
       baseURL: "https://responses.example.test/v1",
       path: "/responses",
     })
-    expect(selected.options?.headers).toEqual({ "x-application": "opencode" })
+    expect(selected.options?.headers).toEqual({ "x-application": "yannexus" })
     expect(selected.options?.http?.body).toEqual({ service_tier: "priority" })
     expect(selected.options?.providerOptions).toEqual({
       reasoningEffort: "low",
@@ -293,7 +293,7 @@ describe("provider package entrypoints", () => {
       apiKey: "fixture",
       baseURL: "https://messages.example.test/v1",
       provider: "example",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yannexus" },
       body: { metadata: { user_id: "user_1" } },
       effort: "low",
     })
@@ -311,7 +311,7 @@ describe("provider package entrypoints", () => {
         body: {},
       }).toString(),
     ).toBe("https://messages.example.test/v1/messages")
-    expect(selected.options?.headers).toEqual({ "x-application": "opencode" })
+    expect(selected.options?.headers).toEqual({ "x-application": "yannexus" })
     expect(selected.options?.http?.body).toEqual({ metadata: { user_id: "user_1" } })
     expect(selected.options?.providerOptions).toEqual({ effort: "low" })
   })
@@ -374,8 +374,8 @@ describe("provider package entrypoints", () => {
     const AzureResponses = await import("@yannexus/ai/providers/azure/responses")
     const settings = {
       apiKey: "fixture",
-      resourceName: "opencode-test",
-      headers: { "x-application": "opencode" },
+      resourceName: "yannexus-test",
+      headers: { "x-application": "yannexus" },
       body: { service_tier: "priority" },
     }
 
@@ -384,8 +384,8 @@ describe("provider package entrypoints", () => {
 
     expect(Azure.model("deployment", settings).route.id).toBe("azure-openai-responses")
     expect(responses.route.id).toBe("azure-openai-responses")
-    expect(responses.route.endpoint.baseURL).toBe("https://opencode-test.openai.azure.com/openai/v1")
-    expect(responses.options?.headers).toEqual({ "x-application": "opencode" })
+    expect(responses.route.endpoint.baseURL).toBe("https://yannexus-test.openai.azure.com/openai/v1")
+    expect(responses.options?.headers).toEqual({ "x-application": "yannexus" })
     expect(responses.options?.http?.body).toEqual({ service_tier: "priority" })
     expect(chat.route.id).toBe("azure-openai-chat")
   })
@@ -394,7 +394,7 @@ describe("provider package entrypoints", () => {
     const Azure = await import("@yannexus/ai/providers/azure")
     const deployment = Azure.model("custom-deployment", {
       apiKey: "fixture",
-      resourceName: "opencode-test",
+      resourceName: "yannexus-test",
       apiVersion: "2025-01-01-preview",
       useDeploymentBasedUrls: true,
     })
@@ -404,7 +404,7 @@ describe("provider package entrypoints", () => {
     })
 
     expect(deployment.route.endpoint).toMatchObject({
-      baseURL: "https://opencode-test.openai.azure.com/openai/deployments/custom-deployment",
+      baseURL: "https://yannexus-test.openai.azure.com/openai/deployments/custom-deployment",
       query: { "api-version": "2025-01-01-preview" },
     })
     expect(gateway.route.endpoint.baseURL).toBe("https://gateway.example/azure")
@@ -417,14 +417,14 @@ describe("provider package entrypoints", () => {
     const selected = Google.model("gemini-2.5-flash", {
       apiKey: "fixture",
       baseURL: "https://generativelanguage.test/v1beta",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yannexus" },
       body: { safetySettings: [] },
       thinkingConfig: { thinkingBudget: 1_024 },
     })
 
     expect(selected.route.id).toBe("gemini")
     expect(selected.route.endpoint.baseURL).toBe("https://generativelanguage.test/v1beta")
-    expect(selected.options?.headers).toEqual({ "x-application": "opencode" })
+    expect(selected.options?.headers).toEqual({ "x-application": "yannexus" })
     expect(selected.options?.http?.body).toEqual({ safetySettings: [] })
     expect(selected.options?.providerOptions).toEqual({ thinkingConfig: { thinkingBudget: 1_024 } })
     const interactions = GoogleInteractions.model("gemini-3.8-flash", {
@@ -446,7 +446,7 @@ describe("provider package entrypoints", () => {
     const GoogleVertexMessages = await import("@yannexus/ai/providers/google-vertex/messages")
     const gemini = GoogleVertex.model("gemini-3.5-flash", {
       apiKey: "fixture",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yannexus" },
       body: { safetySettings: [] },
     })
     const messages = GoogleVertexMessages.model("claude-sonnet-4-6", {
@@ -468,7 +468,7 @@ describe("provider package entrypoints", () => {
     expect(gemini.route.id).toBe("google-vertex-gemini")
     expect(gemini.route.protocol).toBe("gemini")
     expect(gemini.route.endpoint.baseURL).toBe("https://aiplatform.googleapis.com/v1/publishers/google")
-    expect(gemini.options?.headers).toEqual({ "x-application": "opencode" })
+    expect(gemini.options?.headers).toEqual({ "x-application": "yannexus" })
     expect(gemini.options?.http?.body).toEqual({ safetySettings: [] })
     expect(
       GoogleVertex.model("gemini-3.5-flash", {
@@ -506,7 +506,7 @@ describe("provider package entrypoints", () => {
       accessToken: "fixture",
       project: "vertex-project",
       location: "global",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yannexus" },
       body: { generation_config: { temperature: 0.5 } },
       thinkingLevel: "low",
       store: false,
@@ -518,7 +518,7 @@ describe("provider package entrypoints", () => {
       path: "/interactions",
       query: { alt: "sse" },
     })
-    expect(selected.options?.headers).toEqual({ "x-application": "opencode" })
+    expect(selected.options?.headers).toEqual({ "x-application": "yannexus" })
     expect(selected.options?.http?.body).toEqual({ generation_config: { temperature: 0.5 } })
     expect(selected.options?.providerOptions).toEqual({ thinkingLevel: "low", store: false })
   })

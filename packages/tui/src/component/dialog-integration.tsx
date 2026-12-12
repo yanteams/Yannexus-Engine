@@ -47,8 +47,8 @@ import {
 } from "../util/form"
 
 const INTEGRATION_PRIORITY: Record<string, number> = {
-  opencode: 0,
-  "opencode-go": 1,
+  yannexus: 0,
+  "yannexus-go": 1,
   openai: 2,
   "github-copilot": 3,
   anthropic: 4,

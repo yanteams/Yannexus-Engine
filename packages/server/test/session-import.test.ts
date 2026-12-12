@@ -16,7 +16,7 @@ const setup = Effect.gen(function* () {
   return (path: string, body?: unknown, status = 200) =>
     Effect.promise(async () => {
       const response = await handler(
-        new Request(`http://opencode.local${path}`, {
+        new Request(`http://yannexus.local${path}`, {
           method: body === undefined ? "GET" : "POST",
           headers: { "content-type": "application/json" },
           body: body === undefined ? undefined : JSON.stringify(body),

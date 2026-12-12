@@ -75,7 +75,7 @@ export const resolve = Effect.fn("DriveManifest.resolve")(function* () {
     Effect.mapError(configError),
   )
   const directory = yield* Config.String("DRIVE_REGISTRY_DIR").pipe(
-    Config.withDefault(join(state, "opencode-drive", "instances")),
+    Config.withDefault(join(state, "yannexus-drive", "instances")),
     Effect.mapError(configError),
   )
   const file = join(directory, `${name}.json`)

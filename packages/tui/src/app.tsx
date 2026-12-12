@@ -4,7 +4,7 @@ import { render, useRenderer, useTerminalDimensions } from "@opentui/solid"
 import "./component/spinner-renderable"
 import { Effect, Latch } from "effect"
 import { Service, type Endpoint } from "@yannexus/client/effect/service"
-import { OpenCode, type SessionInfo } from "@yannexus/client"
+import { YanNexus, type SessionInfo } from "@yannexus/client"
 import { Global } from "@yannexus/util/global"
 import { noTimeoutFetch } from "@yannexus/util/no-timeout-fetch"
 import { ClipboardProvider, useClipboard } from "./context/clipboard"
@@ -162,13 +162,13 @@ const appBindingCommands = [
   "variant.cycle",
   "variant.list",
   "provider.connect",
-  "opencode.settings",
-  "opencode.status",
-  "opencode.update",
+  "yannexus.settings",
+  "yannexus.status",
+  "yannexus.update",
   "server.pair",
   "service.restart",
   "location.reload",
-  "opencode.debug",
+  "yannexus.debug",
   "theme.switch",
   "theme.switch_mode",
   "theme.mode.lock",
@@ -222,7 +222,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
     headers,
     fetch: noTimeoutFetch,
   }
-  const api = OpenCode.make(options)
+  const api = YanNexus.make(options)
   const location = yield* Effect.tryPromise(() => api.file.list({ location: { directory: process.cwd() } })).pipe(
     Effect.map((response) => response.location),
     Effect.catch(() => Effect.tryPromise(() => api.location.get())),
@@ -236,7 +236,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
         reconnect: async (signal: AbortSignal) => {
           const endpoint = await managed.reconnect(signal)
           const next = { baseUrl: endpoint.url, headers: Service.headers(endpoint), fetch: noTimeoutFetch }
-          return { api: OpenCode.make(next), url: endpoint.url, headers: next.headers }
+          return { api: YanNexus.make(next), url: endpoint.url, headers: next.headers }
         },
         restart: managed.restart,
       }
@@ -369,7 +369,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
                                   initialRoute: process.env.YANNEXUS_ENGINE_STORY
                                     ? {
                                         type: "plugin",
-                                        id: "opencode.storybook",
+                                        id: "yannexus.storybook",
                                         name: "storybook",
                                         // YANNEXUS_ENGINE_STORY=1 opens the index; any other value opens that story.
                                         data:
@@ -640,14 +640,14 @@ function App() {
     if (!terminalTitleEnabled()) return
 
     if (route.data.type === "home") {
-      setTerminalTitle(renderer, "OpenCode")
+      setTerminalTitle(renderer, "YanNexus")
       return
     }
 
     if (route.data.type === "session") {
       const title = session?.title
       if (!title || isFallbackTitle(title)) {
-        setTerminalTitle(renderer, "OpenCode")
+        setTerminalTitle(renderer, "YanNexus")
         return
       }
 
@@ -1032,7 +1032,7 @@ function App() {
       ...(app.highlights?.length
         ? [
             {
-              name: "opencode.highlights",
+              name: "yannexus.highlights",
               title: "Show release highlights",
               slash: { name: "highlights" },
               run: () => dialog.replace(() => <DialogHighlights version={app.version} items={app.highlights ?? []} />),
@@ -1041,7 +1041,7 @@ function App() {
           ]
         : []),
       {
-        name: "opencode.settings",
+        name: "yannexus.settings",
         title: "Open settings",
         suggested: true,
         slash: { name: "settings" },
@@ -1051,7 +1051,7 @@ function App() {
         category: "System",
       },
       {
-        name: "opencode.status",
+        name: "yannexus.status",
         title: "View status",
         slash: { name: "status" },
         run: () => {
@@ -1062,8 +1062,8 @@ function App() {
       ...(updater.open
         ? [
             {
-              name: "opencode.update",
-              title: "Update OpenCode",
+              name: "yannexus.update",
+              title: "Update YanNexus",
               slash: { name: "update" },
               run: () => updater.open?.("manual"),
               category: "System",
@@ -1117,7 +1117,7 @@ function App() {
         category: "System",
       },
       {
-        name: "opencode.debug",
+        name: "yannexus.debug",
         title: "View debug info",
         slash: { name: "debug" },
         run: () => {
@@ -1169,7 +1169,7 @@ function App() {
         name: "docs.open",
         title: "Open docs",
         run: () => {
-          openUrl("https://opencode.ai/docs").catch(() => {})
+          openUrl("https://github.com/yanteams/Yannexus-Engine#readme").catch(() => {})
           dialog.clear()
         },
         category: "System",
@@ -1469,7 +1469,7 @@ function App() {
           <PaneResizeHandle resize={tabsResize} left={tabsResize.size() - 1} />
         </Show>
       </box>
-      <Show when={devtools() && !(route.data.type === "plugin" && route.data.id === "opencode.stats")}>
+      <Show when={devtools() && !(route.data.type === "plugin" && route.data.id === "yannexus.stats")}>
         <DevToolsBar />
       </Show>
       <Show when={!startup.skipInitialLoading}>

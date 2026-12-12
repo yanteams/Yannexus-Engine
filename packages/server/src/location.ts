@@ -68,11 +68,18 @@ export const sessionInfo = Effect.fnUntraced(function* (sessions: Session.Interf
   return yield* sessions.get(id).pipe(Effect.catchTag("Session.NotFoundError", missingSession))
 })
 
+/**
+ * Thư mục mà client gửi kèm. `x-opencode-directory` là tên cũ, SDK của OpenCode (app YanNexus đang dùng)
+ * vẫn gửi tên này; bỏ khi app chuyển sang client của engine YanNexus.
+ */
+export function directoryHeader(headers: Readonly<Record<string, string | undefined>>) {
+  return headers["x-yannexus-directory"] ?? headers["x-opencode-directory"]
+}
+
 export function requestRef(request: HttpServerRequest.HttpServerRequest): Location.Ref {
   const query = new URL(request.url, "http://localhost").searchParams
-  const directory =
-    query.get("location[directory]") ||
-    (request.headers["x-opencode-directory"] ? decode(request.headers["x-opencode-directory"]) : process.cwd())
+  const header = directoryHeader(request.headers)
+  const directory = query.get("location[directory]") || (header ? decode(header) : process.cwd())
   return Location.Ref.make({
     directory: AbsolutePath.make(directory),
   })

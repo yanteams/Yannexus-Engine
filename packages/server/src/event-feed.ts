@@ -2,7 +2,7 @@ export * as EventFeed from "./event-feed"
 
 import { Bus } from "@yannexus/core/bus"
 import { Event } from "@yannexus/schema/event"
-import { isOpenCodeEvent, type OpenCodeEvent } from "@yannexus/protocol/groups/event"
+import { isYanNexusEvent, type YanNexusEvent } from "@yannexus/protocol/groups/event"
 import { Cause, Context, Effect, Layer, Queue, Schema, Scope, Stream } from "effect"
 
 export const SubscriberCapacity = 4_096
@@ -26,13 +26,13 @@ export interface Interface {
 
 export class Service extends Context.Service<Service, Interface>()("@yannexus/server/EventFeed") {}
 
-export function frame(event: OpenCodeEvent) {
+export function frame(event: YanNexusEvent) {
   return `data: ${JSON.stringify(event)}\n\n`
 }
 
 export const make = Effect.fn("EventFeed.make")(function* (
   observe: (subscriber: Bus.Subscriber) => Effect.Effect<Bus.Unsubscribe>,
-  options?: { readonly capacity?: number; readonly encode?: (event: OpenCodeEvent) => string },
+  options?: { readonly capacity?: number; readonly encode?: (event: YanNexusEvent) => string },
 ) {
   const capacity = options?.capacity ?? SubscriberCapacity
   const render = options?.encode ?? frame
@@ -46,7 +46,7 @@ export const make = Effect.fn("EventFeed.make")(function* (
     })
 
   const publish = Effect.fnUntraced(function* (event: Event.Payload) {
-    if (!isOpenCodeEvent(event)) return
+    if (!isYanNexusEvent(event)) return
     let encoded: string | undefined
     for (const [subscriber, types] of subscribers) {
       if (types && !types.has(event.type)) continue

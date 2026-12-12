@@ -1,4 +1,4 @@
-import type { OpenCodeClient } from "@yannexus/client/effect"
+import type { YanNexusClient } from "@yannexus/client/effect"
 import { AbsolutePath } from "@yannexus/schema/schema"
 import { Session } from "@yannexus/schema/session"
 import { FSUtil } from "@yannexus/util/fs-util"
@@ -45,7 +45,7 @@ import { ACPReplay } from "./replay"
 import type { ACPSessions, Attached, SupportedMcpServer } from "./sessions"
 import type { ACPTurn } from "./turn"
 
-const AuthMethodID = "opencode-login"
+const AuthMethodID = "yannexus-login"
 
 export interface Interface {
   readonly initialize: (input: InitializeRequest) => Effect.Effect<InitializeResponse>
@@ -66,7 +66,7 @@ export interface Interface {
 }
 
 export function make(input: {
-  readonly client: OpenCodeClient
+  readonly client: YanNexusClient
   readonly connection: ACPConnection.Interface
   readonly catalog: ACPCatalog.Interface
   readonly sessions: ACPSessions.Interface
@@ -119,14 +119,14 @@ export function make(input: {
     initialize: Effect.fnUntraced(function* (params) {
       yield* Ref.set(input.capabilities, ACPCapabilities.parse(params.clientCapabilities))
       const authMethod: AuthMethod = {
-        description: "Run `opencode auth login` in the terminal",
-        name: "Login with opencode",
+        description: "Run `yannexus-engine auth login` in the terminal",
+        name: "Login with yannexus",
         id: AuthMethodID,
         ...(params.clientCapabilities?.auth?.terminal ? { type: "terminal" as const, args: ["--login"] } : {}),
       }
       if (params.clientCapabilities?._meta?.["terminal-auth"] === true) {
         authMethod._meta = {
-          "terminal-auth": { command: "opencode", args: ["auth", "login"], label: "OpenCode Login" },
+          "terminal-auth": { command: "yannexus", args: ["auth", "login"], label: "YanNexus Login" },
         }
       }
       return {
@@ -139,7 +139,7 @@ export function make(input: {
           _meta: { [ACPCapabilities.ChildSessionUpdates]: true },
         },
         authMethods: [authMethod],
-        agentInfo: { name: "OpenCode", version: YANNEXUS_ENGINE_VERSION },
+        agentInfo: { name: "YanNexus", version: YANNEXUS_ENGINE_VERSION },
       }
     }),
     authenticate: Effect.fnUntraced(function* (params) {

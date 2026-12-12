@@ -1,4 +1,4 @@
-import type { OpenCodeClient } from "@yannexus/client"
+import type { YanNexusClient } from "@yannexus/client"
 import type { CredentialApi, ExperimentalGenerateApi, PluginApi } from "@yannexus/client/promise/api"
 import type { Location } from "@yannexus/schema/location"
 import type { PluginOptions } from "../options.js"
@@ -34,7 +34,7 @@ export interface Context {
   readonly credential: Pick<CredentialApi, "activate">
   readonly event: EventDomain
   readonly experimental: {
-    readonly terminal: Pick<OpenCodeClient["experimental"]["persistentPty"], "read">
+    readonly terminal: Pick<YanNexusClient["experimental"]["persistentPty"], "read">
     /** Stateless generation with a model and a prompt: no session, history or tools. */
     readonly generate: ExperimentalGenerateApi
     readonly artifact: ExperimentalArtifactDomain

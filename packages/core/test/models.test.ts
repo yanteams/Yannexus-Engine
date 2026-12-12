@@ -316,7 +316,7 @@ describe("ModelsDev Service", () => {
       const acmeModel = (id: string) => acme?.models.find((model) => model.id === id)
       expect(acmeModel("acme-responses")?.package).toBe("@yannexus/ai/providers/openai/responses")
       expect(acmeModel("acme-responses")?.settings).toBeUndefined()
-      // Without an opencode package, the AI SDK package maps to the native one as before.
+      // Without an yannexus package, the AI SDK package maps to the native one as before.
       expect(acmeModel("acme-fallback")?.package).toBe("@yannexus/ai/providers/anthropic")
       expect(acmeModel("acme-fallback")?.settings).toEqual({ baseURL: "https://claude.acme.test/v1" })
 
@@ -382,7 +382,7 @@ describe("ModelsDev Service", () => {
       ])
       expect(acme?.models[1]?.capabilities).toMatchObject({ input: ["text", "image", "pdf"], output: ["image"] })
       expect(acme?.models[1]?.package).toBe("@yannexus/ai/providers/openai-compatible/images")
-      // Without an opencode package a non-chat model is left out ("acme-sdk-image" above).
+      // Without an yannexus package a non-chat model is left out ("acme-sdk-image" above).
     }),
   )
 
@@ -439,7 +439,7 @@ describe("ModelsDev Service", () => {
     }),
   )
 
-  it.effect("skips APIs whose opencode entrypoint this build doesn't have", () =>
+  it.effect("skips APIs whose yannexus entrypoint this build doesn't have", () =>
     Effect.gen(function* () {
       const unknown = (path: string) => ({
         base_url: "https://new.acme.test/v1",
@@ -496,7 +496,7 @@ describe("ModelsDev Service", () => {
     }),
   )
 
-  it.effect("skips non-chat models whose only opencode package serves another type", () =>
+  it.effect("skips non-chat models whose only yannexus package serves another type", () =>
     Effect.gen(function* () {
       const api = (opencodeai: string) => ({
         "chat-completions": { base_url: "https://api.acme.test/v1", sdk: { opencodeai } },
@@ -537,7 +537,7 @@ describe("ModelsDev Service", () => {
     }),
   )
 
-  it.live("drops model types opencode doesn't keep", () =>
+  it.live("drops model types yannexus doesn't keep", () =>
     Effect.gen(function* () {
       const cache = makeCache()
       const api = {
@@ -854,7 +854,7 @@ describe("ModelsDev Service", () => {
       const final = yield* Ref.get(state)
       expect(final.calls.length).toBe(1)
       expect(final.calls[0].url).toContain(ModelsDev.catalogPath)
-      expect(final.calls[0].userAgent).toContain("/opencode")
+      expect(final.calls[0].userAgent).toContain("/yannexus")
     }),
   )
 

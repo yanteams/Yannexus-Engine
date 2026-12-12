@@ -29,14 +29,14 @@ const CODE_LIMITS: CodeMode.ExecutionLimits = {
 }
 
 const FORBIDDEN_CODE_TOOLS = new Set([
-  "opencode.schedule_create",
-  "opencode.schedule_pause",
-  "opencode.schedule_resume",
-  "opencode.schedule_delete",
-  "opencode.session_move",
-  "opencode.session_rename",
-  "opencode.worktree_create",
-  "opencode.worktree_remove",
+  "yannexus.schedule_create",
+  "yannexus.schedule_pause",
+  "yannexus.schedule_resume",
+  "yannexus.schedule_delete",
+  "yannexus.session_move",
+  "yannexus.session_rename",
+  "yannexus.worktree_create",
+  "yannexus.worktree_remove",
 ])
 
 const decodeCodeObjectResult = Schema.decodeUnknownResult(

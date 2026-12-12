@@ -366,8 +366,8 @@ describe("Config", () => {
 
   test("resolves macOS managed preferences with user-specific profiles first", () => {
     expect(ConfigDiscovery.preferencePaths("alice")).toEqual([
-      AbsolutePath.make(path.join("/Library/Managed Preferences", "alice", "ai.opencode.managed.plist")),
-      AbsolutePath.make("/Library/Managed Preferences/ai.opencode.managed.plist"),
+      AbsolutePath.make(path.join("/Library/Managed Preferences", "alice", "ai.yannexus.managed.plist")),
+      AbsolutePath.make("/Library/Managed Preferences/ai.yannexus.managed.plist"),
     ])
   })
 
@@ -376,9 +376,9 @@ describe("Config", () => {
       JSON.parse(
         ConfigDiscovery.stripPreferenceMetadata(
           JSON.stringify({
-            PayloadDisplayName: "OpenCode",
-            PayloadIdentifier: "ai.opencode.managed",
-            PayloadType: "ai.opencode.managed",
+            PayloadDisplayName: "YanNexus",
+            PayloadIdentifier: "ai.yannexus.managed",
+            PayloadType: "ai.yannexus.managed",
             PayloadUUID: "00000000-0000-0000-0000-000000000000",
             PayloadVersion: 1,
             _manualProfile: true,
@@ -480,7 +480,7 @@ describe("Config", () => {
             expect(yield* Fiber.join(event)).toHaveLength(1)
             return names(yield* config.entries())
           })
-          const integration = Integration.ID.make("opencode")
+          const integration = Integration.ID.make("yannexus")
           expect(names(yield* config.entries())).toEqual(["wellknown", "global", "project"])
           expect(
             yield* updated(
@@ -488,7 +488,7 @@ describe("Config", () => {
                 integration,
                 ConfigIntegration.make({
                   integrationID: integration,
-                  connection: { type: "env", name: "OPENCODE_API_KEY" },
+                  connection: { type: "env", name: "YANNEXUS_API_KEY" },
                   info: decodeInfo(named("console")),
                 }),
               ),
@@ -527,12 +527,12 @@ describe("Config", () => {
           Effect.andThen(
             Effect.gen(function* () {
               const config = yield* Config.Service
-              const integration = Integration.ID.make("opencode")
+              const integration = Integration.ID.make("yannexus")
               yield* config.integration!(
                 integration,
                 ConfigIntegration.make({
                   integrationID: integration,
-                  connection: { type: "env", name: "OPENCODE_API_KEY" },
+                  connection: { type: "env", name: "YANNEXUS_API_KEY" },
                   organization: "Acme",
                   info: decodeInfo({ policies: [shell("shell:rm*", "allow"), shell("shell:*", "deny")] }),
                 }),
@@ -567,7 +567,7 @@ describe("Config", () => {
         const global = path.join(tmp.path, "global")
         const project = path.join(tmp.path, "project")
         const allowed = "org_allowed"
-        const opencode = Integration.ID.make("opencode")
+        const yannexus = Integration.ID.make("yannexus")
         const origin = "https://ai.acme.com"
         const credentialID = Credential.ID.create()
         let org = "org_personal"
@@ -579,7 +579,7 @@ describe("Config", () => {
               Effect.succeed(
                 new Credential.Info({
                   id,
-                  integrationID: opencode,
+                  integrationID: yannexus,
                   label: "Console",
                   value: Credential.Key.make({ type: "key", key: "secret", metadata: { orgID: org } }),
                 }),
@@ -616,7 +616,7 @@ describe("Config", () => {
               JSON.stringify({
                 policies: [
                   { action: "integration.use", resource: "*", effect: "deny" },
-                  { action: "integration.use", resource: `opencode#${allowed}`, effect: "allow" },
+                  { action: "integration.use", resource: `yannexus#${allowed}`, effect: "allow" },
                 ],
               }),
             ),
@@ -627,9 +627,9 @@ describe("Config", () => {
               const config = yield* Config.Service
               const install = () =>
                 config.integration!(
-                  opencode,
+                  yannexus,
                   ConfigIntegration.make({
-                    integrationID: opencode,
+                    integrationID: yannexus,
                     connection: { type: "credential", id: credentialID, label: "Console", method: "key" },
                     organization: org,
                     info: decodeInfo({
@@ -645,7 +645,7 @@ describe("Config", () => {
                 { servers: [], policies: 1 },
               ])
               org = allowed
-              yield* config.integration!(opencode, undefined)
+              yield* config.integration!(yannexus, undefined)
               yield* install()
               expect(supplied(yield* config.entries())).toEqual([
                 { servers: ["docs"], policies: 1 },
@@ -981,7 +981,7 @@ describe("Config", () => {
         port: 0,
         fetch(request) {
           const url = new URL(request.url)
-          if (url.pathname === "/.well-known/opencode") {
+          if (url.pathname === "/.well-known/yannexus") {
             if (manifestStatus !== 200) return new Response("Unavailable", { status: manifestStatus })
             return Response.json({
               auth: { command: ["login"], env: "TOKEN" },
@@ -1548,7 +1548,7 @@ describe("Config", () => {
     ),
   )
 
-  it.live("loads opencode JSON and JSONC files from lowest to highest priority", () =>
+  it.live("loads yannexus JSON and JSONC files from lowest to highest priority", () =>
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) =>
         Effect.gen(function* () {
@@ -1620,7 +1620,7 @@ describe("Config", () => {
                             "headers": {
                               "Authorization": "Bearer {env:YANNEXUS_ENGINE_TEST_MCP_TOKEN}",
                               "X-Token": "{file:token.txt}",
-                              "X-Missing": "Bearer {file:~/.opencode-test-missing/key}",
+                              "X-Missing": "Bearer {file:~/.yannexus-test-missing/key}",
                               "X-Folder": "{file:.}"
                             }
                           }

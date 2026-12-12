@@ -1,6 +1,6 @@
 import { isAbsolute, join, resolve } from "node:path"
 import { isDeepStrictEqual } from "node:util"
-import type { OpenCodeClient } from "@yannexus/client/effect"
+import type { YanNexusClient } from "@yannexus/client/effect"
 import type { Permission } from "@yannexus/schema/permission"
 import { AbsolutePath } from "@yannexus/schema/schema"
 import type { Session } from "@yannexus/schema/session"
@@ -9,7 +9,7 @@ import { Effect, Option, Schema } from "effect"
 import { ACPClient } from "./client"
 import { ACPError } from "./error"
 
-const key = "opencode.acp.additionalDirectories"
+const key = "yannexus.acp.additionalDirectories"
 const decodeStored = Schema.decodeUnknownOption(Schema.Array(Schema.String))
 
 // Permission resources treat `*` and `?` as wildcards.
@@ -39,7 +39,7 @@ export function list(session: Pick<Session.Info, "metadata">) {
 }
 
 export const activate = Effect.fnUntraced(function* (
-  client: OpenCodeClient,
+  client: YanNexusClient,
   session: Session.Info,
   directories: readonly string[],
 ) {

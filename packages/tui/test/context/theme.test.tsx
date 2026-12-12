@@ -9,7 +9,7 @@ import { emptyThemeSource, tmpdir } from "../fixture/fixture"
 import { TestTuiContexts } from "../fixture/tui-environment"
 import { createTuiResolvedConfig } from "../fixture/tui-runtime"
 
-test("offers opencode2 only while the new designs experiment is enabled", async () => {
+test("offers yannexus2 only while the new designs experiment is enabled", async () => {
   await using temporary = await tmpdir()
   const settings: Info = {}
   let config!: ReturnType<typeof useConfig>
@@ -43,24 +43,24 @@ test("offers opencode2 only while the new designs experiment is enabled", async 
   try {
     app.renderer.start()
     await app.waitForFrame(() => themes !== undefined)
-    expect(themes.has("opencode2")).toBeFalse()
-    expect(Object.keys(themes.all())).not.toContain("opencode2")
-    expect(themes.set("opencode2")).toBeFalse()
+    expect(themes.has("yannexus2")).toBeFalse()
+    expect(Object.keys(themes.all())).not.toContain("yannexus2")
+    expect(themes.set("yannexus2")).toBeFalse()
 
     await config.update((draft) => {
       draft.experimental = { "new-designs": true }
     })
-    expect(themes.has("opencode2")).toBeTrue()
-    expect(themes.set("opencode2")).toBeTrue()
+    expect(themes.has("yannexus2")).toBeTrue()
+    expect(themes.set("yannexus2")).toBeTrue()
     expect(theme.background.base.equals(resolveThemeDocument(getYannexus2Theme(), "dark").background.base)).toBeTrue()
 
     await config.update((draft) => {
       draft.experimental = { "new-designs": false }
     })
-    expect(themes.has("opencode2")).toBeFalse()
+    expect(themes.has("yannexus2")).toBeFalse()
     expect(theme.background.base.equals(resolveThemeDocument(getYannexusTheme(), "dark").background.base)).toBeTrue()
-    expect(themes.selected).toBe("opencode2")
-    expect(settings.theme?.name).toBe("opencode2")
+    expect(themes.selected).toBe("yannexus2")
+    expect(settings.theme?.name).toBe("yannexus2")
   } finally {
     app.renderer.destroy()
   }

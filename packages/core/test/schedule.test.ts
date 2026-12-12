@@ -1426,8 +1426,8 @@ describe("Schedule", () => {
         expect(yield* bad("return await tools.slack.dangerous_edit({})")).toMatchObject({
           reason: "Tool slack.dangerous_edit cannot be used inside a schedule check",
         })
-        expect(yield* bad("return await tools.opencode.schedule_create({})")).toMatchObject({
-          reason: "Tool opencode.schedule_create cannot be used inside a schedule check",
+        expect(yield* bad("return await tools.yannexus.schedule_create({})")).toMatchObject({
+          reason: "Tool yannexus.schedule_create cannot be used inside a schedule check",
         })
 
         agentRules = [{ action: "execute", resource: "*", effect: "deny" }]
@@ -1484,7 +1484,7 @@ describe("Schedule", () => {
         yield* Effect.repeat(Effect.yieldNow, { times: 5 })
 
         // Insert directly into SQLite (bypassing primary.create so primary's in-memory doorbell is never opened)
-        // to simulate a short-lived `opencode serve` / `--standalone` writing a schedule and exiting.
+        // to simulate a short-lived `yannexus-engine serve` / `--standalone` writing a schedule and exiting.
         const now = yield* Clock.currentTimeMillis
         const externalID = Schedule.ID.create()
         yield* db
