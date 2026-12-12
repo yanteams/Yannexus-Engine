@@ -170,12 +170,15 @@ const BUILDS_OWN_URL = new Set([
   "aisdk:watsonx-ai-provider",
 ])
 
+// Hosted model services of the upstream OpenCode project; YanNexus does not offer them.
+const EXCLUDED_PROVIDERS = new Set(["opencode", "opencode-go"])
+
 const normalize = Effect.fnUntraced(function* (catalog: Record<string, unknown>) {
   const failed: { readonly model: string; readonly issue: unknown }[] = []
   const unknown = new Set<string>()
   const snapshots = Object.values(isV1(catalog) ? toV2(catalog) : catalog).flatMap((value) => {
     const item = Option.getOrUndefined(decodeProvider(value))
-    if (!item) return []
+    if (!item || EXCLUDED_PROVIDERS.has(item.id)) return []
     const providerID = Provider.ID.make(item.id)
     const sources = Object.entries(item.models).flatMap(([key, value]) => {
       const decoded = decodeModel(value)

@@ -243,10 +243,10 @@
       }
     }
   },
-  "opencode-go": {
-    "id": "opencode-go",
-    "name": "OpenCode Go",
-    "env": ["OPENCODE_API_KEY"],
+  "example-go": {
+    "id": "example-go",
+    "name": "Example Go",
+    "env": ["EXAMPLE_GO_API_KEY"],
     "models": {
       "minimax-m3": {
         "id": "minimax-m3",

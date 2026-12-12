@@ -6,7 +6,7 @@ import { allThemes, hasTheme, getOpenCodeTheme, parseTheme, resolveTheme } from 
 import { discoverThemes } from "../src/theme/discovery"
 import { configDirectories } from "../src/util/config-directories"
 import { terminalMode } from "../src/theme/system"
-import opencodeSource from "../src/theme/assets/opencode.json" with { type: "json" }
+import opencodeSource from "../src/theme/assets/yannexus.json" with { type: "json" }
 import type { ThemeV1Json } from "@yannexus/theme/tui/v1"
 import { tmpdir } from "./fixture/fixture"
 
@@ -77,7 +77,7 @@ test("replacement sources receive independent parse caches", () => {
 
 test("hasTheme checks theme presence", () => {
   expect(hasTheme("missing-theme")).toBe(false)
-  expect(hasTheme("opencode")).toBe(true)
+  expect(hasTheme("yannexus")).toBe(true)
 })
 
 test("resolveTheme rejects circular color refs", () => {

@@ -142,7 +142,6 @@ const builtins = new Map<string, () => Promise<unknown>>([
     "@yannexus/ai/providers/openai-compatible-responses",
     () => import("@yannexus/ai/providers/openai-compatible-responses"),
   ],
-  ["@yannexus/ai/providers/opencode/decisions", () => import("@yannexus/ai/providers/opencode/decisions")],
   ["@yannexus/ai/providers/openrouter", () => import("@yannexus/ai/providers/openrouter")],
   ["@yannexus/ai/providers/openrouter/decisions", () => import("@yannexus/ai/providers/openrouter/decisions")],
   ["@yannexus/ai/providers/openrouter/images", () => import("@yannexus/ai/providers/openrouter/images")],
