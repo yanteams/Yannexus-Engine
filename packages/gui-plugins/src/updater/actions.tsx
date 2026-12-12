@@ -1,9 +1,9 @@
-import { Button } from "@opencode/ui/button"
-import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
-import { Icon } from "@opencode/ui/icon"
-import { showToast, toaster } from "@opencode/ui/toast"
-import type { DialogHandle, IpcClient, SetupContext } from "@opencode/plugin/gui"
-import type { Updater } from "@opencode/plugin/gui/updater"
+import { Button } from "@yannexus/ui/button"
+import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@yannexus/ui/dialog"
+import { Icon } from "@yannexus/ui/icon"
+import { showToast, toaster } from "@yannexus/ui/toast"
+import type { DialogHandle, IpcClient, SetupContext } from "@yannexus/plugin/gui"
+import type { Updater } from "@yannexus/plugin/gui/updater"
 import type definition from "./index"
 
 type Client = IpcClient<typeof Updater.spec>

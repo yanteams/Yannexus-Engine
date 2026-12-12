@@ -1,6 +1,6 @@
 import { Option, Schema } from "effect"
-import { withStatics } from "@opencode/schema/schema"
-import { Tool } from "@opencode/schema/tool"
+import { withStatics } from "@yannexus/schema/schema"
+import { Tool } from "@yannexus/schema/tool"
 import {
   type BaseRequest,
   CacheHint,

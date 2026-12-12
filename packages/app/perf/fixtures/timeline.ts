@@ -1,13 +1,13 @@
-import { base64Encode } from "@opencode/util/encode"
+import { base64Encode } from "@yannexus/util/encode"
 import type {
   JsonValue,
   OpenCodeEvent,
   SessionMessageAssistant,
   SessionMessageAssistantTool,
   SessionMessageInfo,
-} from "@opencode/client/promise"
+} from "@yannexus/client/promise"
 import type { Page } from "@playwright/test"
-import { timelinePresets } from "@opencode/session-ui/timeline/detail"
+import { timelinePresets } from "@yannexus/session-ui/timeline/detail"
 import { createTwoFilesPatch } from "diff"
 import { mockOpenCodeServer } from "../../e2e/utils/mock-server"
 import { eventSource } from "./events"

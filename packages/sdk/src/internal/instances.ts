@@ -1,12 +1,12 @@
 export * as SdkInstances from "./instances"
 
-import { Instance } from "@opencode/core/instance"
-import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { Plugin } from "@opencode/core/plugin"
-import type { InstancePlugins } from "@opencode/core/plugin/instance"
-import type { Session } from "@opencode/schema/session"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import type { LayerNode } from "@opencode/util/effect/layer-node"
+import { Instance } from "@yannexus/core/instance"
+import { LocationServiceMap } from "@yannexus/core/location-service-map"
+import { Plugin } from "@yannexus/core/plugin"
+import type { InstancePlugins } from "@yannexus/core/plugin/instance"
+import type { Session } from "@yannexus/schema/session"
+import { makeGlobalNode } from "@yannexus/util/effect/app-node"
+import type { LayerNode } from "@yannexus/util/effect/layer-node"
 import { Context, Duration, Effect, Layer, LayerMap, RcMap, Scope } from "effect"
 
 export interface Configuration {

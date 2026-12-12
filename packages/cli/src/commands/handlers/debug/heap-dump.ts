@@ -1,5 +1,5 @@
-import { ClientError, OpenCode } from "@opencode/client"
-import { Service } from "@opencode/client/effect/service"
+import { ClientError, OpenCode } from "@yannexus/client"
+import { Service } from "@yannexus/client/effect/service"
 import { Effect, Option, Predicate } from "effect"
 import { EOL } from "node:os"
 import path from "node:path"

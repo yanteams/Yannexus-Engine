@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "opencode",
+  "name": "yannexus-engine",
   "description": "AI-powered development tool",
   "version": "2.2.6",
   "private": true,
@@ -8,9 +8,9 @@
   "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "bun run --cwd packages/cli src/index.ts",
-    "dev:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(opencode service get password)\" exec bun run dev \"$@\" --server \"$(opencode service status)\"' --",
+    "dev:live": "sh -c 'YANNEXUS_ENGINE_TUI_CHANNEL=dev YANNEXUS_ENGINE_PASSWORD=\"$(opencode service get password)\" exec bun run dev \"$@\" --server \"$(opencode service status)\"' --",
     "dev:vite": "bun run --cwd packages/cli --conditions=browser dev/vite.ts",
-    "dev:vite:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(opencode service get password)\" exec bun run dev:vite \"$@\" --server \"$(opencode service status)\"' --",
+    "dev:vite:live": "sh -c 'YANNEXUS_ENGINE_TUI_CHANNEL=dev YANNEXUS_ENGINE_PASSWORD=\"$(opencode service get password)\" exec bun run dev:vite \"$@\" --server \"$(opencode service status)\"' --",
     "dev:desktop": "bun --cwd packages/desktop dev",
     "dev:web": "bun --cwd packages/app dev",
     "dev:stats": "bun sst shell --stage=production -- bun run --cwd packages/stats/app dev",
@@ -114,7 +114,7 @@
   "devDependencies": {
     "@ast-grep/cli": "0.44.0",
     "@hona/strobe": "catalog:",
-    "@opencode/client": "workspace:*",
+    "@yannexus/client": "workspace:*",
     "@oxlint/plugins": "1.60.0",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
@@ -130,8 +130,8 @@
     "turbo": "2.10.2"
   },
   "dependencies": {
-    "@opencode/plugin": "workspace:*",
-    "@opencode/script": "workspace:*",
+    "@yannexus/plugin": "workspace:*",
+    "@yannexus/script": "workspace:*",
     "typescript": "catalog:"
   },
   "repository": {

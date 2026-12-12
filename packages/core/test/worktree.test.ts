@@ -4,28 +4,28 @@ import fs from "fs/promises"
 import path from "path"
 import { and, eq, isNull } from "drizzle-orm"
 import { Context, Effect, Exit, Fiber, Layer, Queue, Scope, Stream } from "effect"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Git } from "@opencode/core/git"
-import { Database } from "@opencode/core/database/database"
-import { Bus } from "@opencode/core/bus"
-import { Project } from "@opencode/core/project"
-import { ProjectTable } from "@opencode/core/project/sql"
-import { Worktree } from "@opencode/core/worktree"
-import { WorktreeStrategies } from "@opencode/core/worktree/strategies"
-import { WorktreeDirectory } from "@opencode/core/worktree/directory"
-import { WorktreeTable } from "@opencode/core/worktree/sql"
-import { WorktreeGit } from "@opencode/core/worktree/git"
-import { Location } from "@opencode/core/location"
-import { Global } from "@opencode/util/global"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Config } from "@opencode/core/config"
-import { ConfigWorktreePlugin } from "@opencode/core/config/plugin/worktree"
-import { ConfigNormalize } from "@opencode/core/config/normalize"
-import { Document, Event, Info } from "@opencode/schema/config"
-import { EventManifest } from "@opencode/schema/event-manifest"
-import { Workspace } from "@opencode/schema/workspace"
+import { AppNodeBuilder } from "@yannexus/core/effect/app-node-builder"
+import { LayerNode } from "@yannexus/util/effect/layer-node"
+import { AbsolutePath } from "@yannexus/core/schema"
+import { Git } from "@yannexus/core/git"
+import { Database } from "@yannexus/core/database/database"
+import { Bus } from "@yannexus/core/bus"
+import { Project } from "@yannexus/core/project"
+import { ProjectTable } from "@yannexus/core/project/sql"
+import { Worktree } from "@yannexus/core/worktree"
+import { WorktreeStrategies } from "@yannexus/core/worktree/strategies"
+import { WorktreeDirectory } from "@yannexus/core/worktree/directory"
+import { WorktreeTable } from "@yannexus/core/worktree/sql"
+import { WorktreeGit } from "@yannexus/core/worktree/git"
+import { Location } from "@yannexus/core/location"
+import { Global } from "@yannexus/util/global"
+import { FSUtil } from "@yannexus/util/fs-util"
+import { Config } from "@yannexus/core/config"
+import { ConfigWorktreePlugin } from "@yannexus/core/config/plugin/worktree"
+import { ConfigNormalize } from "@yannexus/core/config/normalize"
+import { Document, Event, Info } from "@yannexus/schema/config"
+import { EventManifest } from "@yannexus/schema/event-manifest"
+import { Workspace } from "@yannexus/schema/workspace"
 import { host } from "./plugin/host"
 import { initRepo } from "./fixture/git"
 import { tmpdir, tmpdirScoped } from "./fixture/tmpdir"
@@ -280,7 +280,7 @@ describe("Worktree", () => {
         .set({
           commands: {
             start:
-              "bun -e \"await Bun.write('setup.json', JSON.stringify([process.env.OPENCODE_WORKTREE_BASE, process.env.OPENCODE_WORKTREE_PATH, process.cwd()]))\"",
+              "bun -e \"await Bun.write('setup.json', JSON.stringify([process.env.YANNEXUS_ENGINE_WORKTREE_BASE, process.env.YANNEXUS_ENGINE_WORKTREE_PATH, process.cwd()]))\"",
           },
         })
         .where(eq(ProjectTable.id, input.projectID))
@@ -335,7 +335,7 @@ describe("Worktree", () => {
         projectID: initial.id,
         commands: {
           start:
-            "bun -e \"await Bun.write('setup.json', JSON.stringify([process.env.OPENCODE_WORKTREE_BASE, process.env.OPENCODE_WORKTREE_PATH, process.cwd()]))\"",
+            "bun -e \"await Bun.write('setup.json', JSON.stringify([process.env.YANNEXUS_ENGINE_WORKTREE_BASE, process.env.YANNEXUS_ENGINE_WORKTREE_PATH, process.cwd()]))\"",
         },
       })
 

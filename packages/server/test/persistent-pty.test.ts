@@ -4,8 +4,8 @@ import os from "node:os"
 import path from "node:path"
 import { expect } from "bun:test"
 import { binaryPath } from "@opencode/pty"
-import { PersistentPty } from "@opencode/schema/persistent-pty"
-import { Session } from "@opencode/schema/session"
+import { PersistentPty } from "@yannexus/schema/persistent-pty"
+import { Session } from "@yannexus/schema/session"
 import { Effect, Exit, Schema, Scope } from "effect"
 import { HttpServer } from "effect/http"
 import { OpenCode } from "../../client/src/promise/index"
@@ -14,7 +14,7 @@ import { it } from "../../core/test/lib/effect"
 import { ServerProcess } from "../src/process"
 
 // These tests drive Unix shell commands, so they skip Windows; the package resolves no binary on unsupported platforms.
-const binary = process.platform === "win32" ? undefined : (process.env.OPENCODE_PTY_BIN ?? binaryPath)
+const binary = process.platform === "win32" ? undefined : (process.env.YANNEXUS_ENGINE_PTY_BIN ?? binaryPath)
 const smoke = binary !== undefined && existsSync(binary) ? it.live : it.live.skip
 
 smoke(
@@ -649,9 +649,9 @@ smoke(
 function testDirectory() {
   return Effect.acquireRelease(
     Effect.promise(async () => {
-      const environment = { binary: process.env.OPENCODE_PTY_BIN, shell: process.env.SHELL }
+      const environment = { binary: process.env.YANNEXUS_ENGINE_PTY_BIN, shell: process.env.SHELL }
       const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-pty-server-test-"))
-      process.env.OPENCODE_PTY_BIN = binary
+      process.env.YANNEXUS_ENGINE_PTY_BIN = binary
       process.env.SHELL = "/bin/sh"
       return {
         database: path.join(root, "opencode.db"),
@@ -663,7 +663,7 @@ function testDirectory() {
     (fixture) =>
       Effect.promise(async () => {
         await fs.rm(fixture.root, { recursive: true, force: true })
-        restore("OPENCODE_PTY_BIN", fixture.environment.binary)
+        restore("YANNEXUS_ENGINE_PTY_BIN", fixture.environment.binary)
         restore("SHELL", fixture.environment.shell)
       }),
   )

@@ -1,10 +1,10 @@
 import { expect } from "bun:test"
 import { Context, Deferred, Effect, Fiber, Layer } from "effect"
 import { TestClock } from "effect/testing"
-import { Node } from "@opencode/util/effect/app-node"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Credential } from "@opencode/core/credential"
-import { Integration } from "@opencode/core/integration"
+import { Node } from "@yannexus/util/effect/app-node"
+import { LayerNode } from "@yannexus/util/effect/layer-node"
+import { Credential } from "@yannexus/core/credential"
+import { Integration } from "@yannexus/core/integration"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(Layer.empty)

@@ -1,7 +1,7 @@
 import { Show, type JSX } from "solid-js"
-import { Icon } from "@opencode/ui/icon"
-import { Menu } from "@opencode/ui/menu"
-import { usePlugin } from "@opencode/plugin/gui"
+import { Icon } from "@yannexus/ui/icon"
+import { Menu } from "@yannexus/ui/menu"
+import { usePlugin } from "@yannexus/plugin/gui"
 import { createInlineRename } from "./inline-rename"
 
 /**

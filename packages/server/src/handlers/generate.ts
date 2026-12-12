@@ -1,17 +1,17 @@
-import { Generate } from "@opencode/core/generate"
-import { Location } from "@opencode/core/location"
-import { LocationServiceMap } from "@opencode/core/location-services"
-import { AbsolutePath } from "@opencode/core/schema"
+import { Generate } from "@yannexus/core/generate"
+import { Location } from "@yannexus/core/location"
+import { LocationServiceMap } from "@yannexus/core/location-services"
+import { AbsolutePath } from "@yannexus/core/schema"
 import {
   InvalidRequestError,
   ModelNotFoundError,
   ProviderRequestError,
   ServiceUnavailableError,
   UnsupportedModelError,
-} from "@opencode/protocol/errors"
-import type { DecisionRequest, ImageRequest } from "@opencode/schema/generate"
-import { Global } from "@opencode/util/global"
-import { Model } from "@opencode/schema/model"
+} from "@yannexus/protocol/errors"
+import type { DecisionRequest, ImageRequest } from "@yannexus/schema/generate"
+import { Global } from "@yannexus/util/global"
+import { Model } from "@yannexus/schema/model"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { Api } from "../api"

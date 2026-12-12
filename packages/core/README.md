@@ -1,3 +1,3 @@
-# @opencode/core
+# @yannexus/core
 
 Core runtime services for OpenCode.

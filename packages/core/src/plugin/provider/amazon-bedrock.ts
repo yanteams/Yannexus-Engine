@@ -1,8 +1,8 @@
 import { Effect } from "effect"
 import path from "node:path"
-import { define } from "@opencode/plugin/effect/plugin"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Global } from "@opencode/util/global"
+import { define } from "@yannexus/plugin/effect/plugin"
+import { FSUtil } from "@yannexus/util/fs-util"
+import { Global } from "@yannexus/util/global"
 import { Provider } from "../../provider.js"
 import { credentialSettings, metadataSettings } from "./credential-settings.js"
 
@@ -18,7 +18,7 @@ const CHAIN_ENV = [
 ]
 
 const isBedrock = (item: { readonly package: string }) =>
-  item.package.startsWith("@opencode/ai/providers/amazon-bedrock")
+  item.package.startsWith("@yannexus/ai/providers/amazon-bedrock")
 
 export const AmazonBedrockPlugin = define({
   id: "opencode.provider.amazon.bedrock",

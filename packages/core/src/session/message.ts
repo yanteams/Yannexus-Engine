@@ -1,2 +1,2 @@
-export * as SessionMessage from "@opencode/schema/session-message"
-export * from "@opencode/schema/session-message"
+export * as SessionMessage from "@yannexus/schema/session-message"
+export * from "@yannexus/schema/session-message"

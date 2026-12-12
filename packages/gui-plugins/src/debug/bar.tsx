@@ -1,13 +1,13 @@
 import { createMemo, createSignal, onCleanup, Show, untrack } from "solid-js"
-import { Icon } from "@opencode/ui/icon"
-import { IconButton } from "@opencode/ui/icon-button"
-import { showToast } from "@opencode/ui/toast"
-import { Tooltip } from "@opencode/ui/tooltip"
-import { usePlugin } from "@opencode/plugin/gui"
-import { motionGlobals, motionTuning } from "@opencode/ui/motion-tuning"
-import { duration } from "@opencode/util/duration"
-import { SessionTurn } from "@opencode/util/session-turn"
-import { builtinContext } from "@opencode/plugin/gui/builtin"
+import { Icon } from "@yannexus/ui/icon"
+import { IconButton } from "@yannexus/ui/icon-button"
+import { showToast } from "@yannexus/ui/toast"
+import { Tooltip } from "@yannexus/ui/tooltip"
+import { usePlugin } from "@yannexus/plugin/gui"
+import { motionGlobals, motionTuning } from "@yannexus/ui/motion-tuning"
+import { duration } from "@yannexus/util/duration"
+import { SessionTurn } from "@yannexus/util/session-turn"
+import { builtinContext } from "@yannexus/plugin/gui/builtin"
 import {
   initialFocusToggleState,
   isFocusToggleActive,

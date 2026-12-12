@@ -1,10 +1,10 @@
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js"
 import { createResizeObserver } from "@solid-primitives/resize-observer"
 import { Option } from "effect"
-import { Button } from "@opencode/ui/button"
-import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
-import { prefersReducedMotion } from "@opencode/ui/motion"
-import { usePlugin, type DialogHandle, type SetupContext } from "@opencode/plugin/gui"
+import { Button } from "@yannexus/ui/button"
+import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from "@yannexus/ui/dialog"
+import { prefersReducedMotion } from "@yannexus/ui/motion"
+import { usePlugin, type DialogHandle, type SetupContext } from "@yannexus/plugin/gui"
 import {
   betaBuild,
   decodeEmbeddedNotes,
@@ -21,7 +21,7 @@ import type definition from "./index"
  */
 export function readBetaNotes(previousCommit: string | undefined) {
   return Option.getOrUndefined(
-    Option.flatMap(decodeEmbeddedNotes(import.meta.env.OPENCODE_BETA_NOTES), (embedded) =>
+    Option.flatMap(decodeEmbeddedNotes(import.meta.env.YANNEXUS_ENGINE_BETA_NOTES), (embedded) =>
       sliceBetaNotes(embedded, previousCommit),
     ),
   )

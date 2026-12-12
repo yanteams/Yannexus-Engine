@@ -1,15 +1,15 @@
 import { Cause, Context, Duration, Effect, Layer, Option, Result, Schedule, Schema, Semaphore } from "effect"
 import { HttpClient, HttpClientError, HttpClientRequest, HttpClientResponse } from "effect/http"
-import { ConfigProvider } from "@opencode/schema/config/provider"
-import { MaxTokensField, MediaInput } from "@opencode/schema/model-compatibility"
-import { ModelsDev } from "@opencode/schema/models-dev"
-import { Money } from "@opencode/schema/money"
+import { ConfigProvider } from "@yannexus/schema/config/provider"
+import { MaxTokensField, MediaInput } from "@yannexus/schema/model-compatibility"
+import { ModelsDev } from "@yannexus/schema/models-dev"
+import { Money } from "@yannexus/schema/money"
 import { App } from "./app.js"
-import { Hash } from "@opencode/util/hash"
-import { FSUtil } from "@opencode/util/fs-util"
+import { Hash } from "@yannexus/util/hash"
+import { FSUtil } from "@yannexus/util/fs-util"
 import { Bus } from "./bus.js"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { httpClient } from "@opencode/util/effect/app-node-platform"
+import { makeGlobalNode } from "@yannexus/util/effect/app-node"
+import { httpClient } from "@yannexus/util/effect/app-node-platform"
 import { Model } from "./model.js"
 import { AISDKNative } from "./aisdk-native.js"
 import { Provider } from "./provider.js"
@@ -153,19 +153,19 @@ type Route = {
 // These packages build their URL from provider settings (region, resource, account, project…), which
 // only happens when no baseURL is set. The catalog's URL for them is a template or SDK default.
 const BUILDS_OWN_URL = new Set([
-  "@opencode/ai/providers/amazon-bedrock",
-  "@opencode/ai/providers/azure/chat",
-  "@opencode/ai/providers/azure/images",
-  "@opencode/ai/providers/azure/messages",
-  "@opencode/ai/providers/azure/responses",
-  "@opencode/ai/providers/cloudflare-ai-gateway",
-  "@opencode/ai/providers/cloudflare-ai-gateway/decisions",
-  "@opencode/ai/providers/cloudflare-workers-ai",
-  "@opencode/ai/providers/cloudflare-workers-ai/decisions",
-  "@opencode/ai/providers/cloudflare-workers-ai/images",
-  "@opencode/ai/providers/google-vertex/gemini",
-  "@opencode/ai/providers/google-vertex/images",
-  "@opencode/ai/providers/google-vertex/messages",
+  "@yannexus/ai/providers/amazon-bedrock",
+  "@yannexus/ai/providers/azure/chat",
+  "@yannexus/ai/providers/azure/images",
+  "@yannexus/ai/providers/azure/messages",
+  "@yannexus/ai/providers/azure/responses",
+  "@yannexus/ai/providers/cloudflare-ai-gateway",
+  "@yannexus/ai/providers/cloudflare-ai-gateway/decisions",
+  "@yannexus/ai/providers/cloudflare-workers-ai",
+  "@yannexus/ai/providers/cloudflare-workers-ai/decisions",
+  "@yannexus/ai/providers/cloudflare-workers-ai/images",
+  "@yannexus/ai/providers/google-vertex/gemini",
+  "@yannexus/ai/providers/google-vertex/images",
+  "@yannexus/ai/providers/google-vertex/messages",
   "aisdk:@jerome-benoit/sap-ai-provider-v2",
   "aisdk:watsonx-ai-provider",
 ])
@@ -278,10 +278,10 @@ function route(providerID: Provider.ID, model: SourceModel, unknown: Set<string>
   }
 }
 
-// Newer catalogs may name @opencode/ai entrypoints that older builds don't ship, so those count as no package.
+// Newer catalogs may name @yannexus/ai entrypoints that older builds don't ship, so those count as no package.
 function loadable(opencodeai: string | undefined, unknown: Set<string>) {
   const name = Provider.packageName(opencodeai)
-  if (!name?.startsWith("@opencode/ai/") || Provider.builtinPackages.has(name)) return opencodeai
+  if (!name?.startsWith("@yannexus/ai/") || Provider.builtinPackages.has(name)) return opencodeai
   unknown.add(name)
   return undefined
 }
@@ -300,7 +300,7 @@ function released(date: string) {
   return Number.isFinite(time) ? time : 0
 }
 
-const COMPATIBLE = new Set(["@opencode/ai/providers/openai-compatible", "@opencode/ai/providers/anthropic-compatible"])
+const COMPATIBLE = new Set(["@yannexus/ai/providers/openai-compatible", "@yannexus/ai/providers/anthropic-compatible"])
 
 const zero = Money.USDPerMillionTokens.zero
 
@@ -460,7 +460,7 @@ function modelInfo(
   }
 }
 
-export { Event } from "@opencode/schema/models-dev"
+export { Event } from "@yannexus/schema/models-dev"
 
 export interface Interface {
   readonly get: () => Effect.Effect<readonly Snapshot[]>
@@ -475,7 +475,7 @@ export const Options = Schema.Struct({
 })
 export type Options = typeof Options.Type
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/ModelsDev") {}
+export class Service extends Context.Service<Service, Interface>()("@yannexus/ModelsDev") {}
 
 const CatalogJson = Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown))
 const decodeCatalog = (text: string) => Schema.decodeUnknownEffect(CatalogJson)(text)

@@ -1,7 +1,7 @@
-import type { ProviderApi } from "@opencode/client/promise/api"
-import type { Model } from "@opencode/schema/model"
-import type { Provider } from "@opencode/schema/provider"
-import type { ConnectionInfo } from "@opencode/client"
+import type { ProviderApi } from "@yannexus/client/promise/api"
+import type { Model } from "@yannexus/schema/model"
+import type { Provider } from "@yannexus/schema/provider"
+import type { ConnectionInfo } from "@yannexus/client"
 import type { Types } from "effect"
 import type { Transform } from "./registration.js"
 

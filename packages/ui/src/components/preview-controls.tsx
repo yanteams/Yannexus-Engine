@@ -1,6 +1,6 @@
-import { Icon } from "@opencode/ui/icon"
-import { IconButton } from "@opencode/ui/icon-button"
-import { Tooltip } from "@opencode/ui/tooltip"
+import { Icon } from "@yannexus/ui/icon"
+import { IconButton } from "@yannexus/ui/icon-button"
+import { Tooltip } from "@yannexus/ui/tooltip"
 import { useI18n } from "../context/i18n"
 import "./preview-controls.css"
 

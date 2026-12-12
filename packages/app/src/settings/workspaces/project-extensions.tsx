@@ -1,7 +1,7 @@
-import { Icon } from "@opencode/ui/icon"
-import { Switch } from "@opencode/ui/switch"
-import { Tabs } from "@opencode/ui/tabs"
-import { isLocationNotFoundError } from "@opencode/client/promise"
+import { Icon } from "@yannexus/ui/icon"
+import { Switch } from "@yannexus/ui/switch"
+import { Tabs } from "@yannexus/ui/tabs"
+import { isLocationNotFoundError } from "@yannexus/client/promise"
 import {
   type Component,
   For,

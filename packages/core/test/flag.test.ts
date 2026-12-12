@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test"
-import { App } from "@opencode/core/app"
-import { Config } from "@opencode/core/config"
-import { Flag } from "@opencode/core/flag"
-import { Document, Info } from "@opencode/schema/config"
-import { ConfigExperimental } from "@opencode/schema/config/experimental"
-import { ConfigFlag } from "@opencode/schema/config/flag"
+import { App } from "@yannexus/core/app"
+import { Config } from "@yannexus/core/config"
+import { Flag } from "@yannexus/core/flag"
+import { Document, Info } from "@yannexus/schema/config"
+import { ConfigExperimental } from "@yannexus/schema/config/experimental"
+import { ConfigFlag } from "@yannexus/schema/config/flag"
 import { Effect, Layer, Record } from "effect"
 import { testEffect } from "./lib/effect"
 
@@ -32,7 +32,7 @@ describe("Flag.resolve", () => {
     })
   })
 
-  test("config overrides the default and OPENCODE_FLAGS overrides config", () => {
+  test("config overrides the default and YANNEXUS_ENGINE_FLAGS overrides config", () => {
     const entries = [document({ todo: true, schedules: false })]
     const flags = Flag.resolve({ entries, channel: "dev", overrides: " media_blob , -todo,unknown_flag" })
     expect(
@@ -53,7 +53,7 @@ describe("Flag.resolve", () => {
     expect([flags.todo.enabled, flags.todo.source]).toEqual([false, "default"])
   })
 
-  test("OPENCODE_FLAGS=all turns every flag on, and a -key in the same list still wins", () => {
+  test("YANNEXUS_ENGINE_FLAGS=all turns every flag on, and a -key in the same list still wins", () => {
     const entries = [document({ media_blob: false })]
     expect(Flag.resolve({ entries, channel: "latest", overrides: "all" })).toEqual(
       every({ enabled: true, source: "env" }),
@@ -67,7 +67,7 @@ describe("Flag.resolve", () => {
     )
   })
 
-  test("experimental.all_flags turns every flag on below OPENCODE_FLAGS and below a per-flag setting", () => {
+  test("experimental.all_flags turns every flag on below YANNEXUS_ENGINE_FLAGS and below a per-flag setting", () => {
     const entries = [document({ all_flags: true, media_blob: false })]
     expect(Flag.resolve({ entries, channel: "latest", overrides: "-artifacts" })).toEqual({
       ...every({ enabled: true, source: "config" }),
@@ -76,7 +76,7 @@ describe("Flag.resolve", () => {
     })
   })
 
-  test("experimental.all_flags: false is not a kill switch, and all_flags in OPENCODE_FLAGS does nothing", () => {
+  test("experimental.all_flags: false is not a kill switch, and all_flags in YANNEXUS_ENGINE_FLAGS does nothing", () => {
     expect(Flag.resolve({ entries: [document({ all_flags: false })], channel: "dev" })).toEqual(
       every({ enabled: true, source: "default" }),
     )
@@ -105,7 +105,7 @@ const it = testEffect(
 )
 
 describe("Flag.enabled", () => {
-  it.effect("reads the Config, channel and OPENCODE_FLAGS in scope", () =>
+  it.effect("reads the Config, channel and YANNEXUS_ENGINE_FLAGS in scope", () =>
     Effect.gen(function* () {
       expect(yield* Flag.enabled("artifacts")).toBe(true)
       expect(yield* Flag.enabled("schedules")).toBe(true)

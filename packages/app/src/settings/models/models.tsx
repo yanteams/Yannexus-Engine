@@ -1,5 +1,5 @@
-import { useFilteredList } from "@opencode/ui/hooks"
-import { Switch } from "@opencode/ui/switch"
+import { useFilteredList } from "@yannexus/ui/hooks"
+import { Switch } from "@yannexus/ui/switch"
 import {
   type Component,
   createEffect,

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test"
 import path from "node:path"
 import { RGBA, type CliRenderer, type TerminalColors } from "@opentui/core"
 import { createTestRenderer } from "@opentui/core/testing"
-import { resolveThemeDocument, selectTheme, type ResolvedTheme } from "@opencode/theme/tui"
+import { resolveThemeDocument, selectTheme, type ResolvedTheme } from "@yannexus/theme/tui"
 import {
   RUN_THEME_MONO,
   RUN_THEME_FALLBACK,
@@ -20,13 +20,13 @@ afterAll(async () => {
   resources.renderer.destroy()
   await resources.renderer.closed
 })
-const previousConfig = process.env.OPENCODE_CONFIG_DIR
+const previousConfig = process.env.YANNEXUS_ENGINE_CONFIG_DIR
 beforeAll(() => {
-  process.env.OPENCODE_CONFIG_DIR = tmp.path
+  process.env.YANNEXUS_ENGINE_CONFIG_DIR = tmp.path
 })
 afterAll(async () => {
-  if (previousConfig === undefined) delete process.env.OPENCODE_CONFIG_DIR
-  else process.env.OPENCODE_CONFIG_DIR = previousConfig
+  if (previousConfig === undefined) delete process.env.YANNEXUS_ENGINE_CONFIG_DIR
+  else process.env.YANNEXUS_ENGINE_CONFIG_DIR = previousConfig
   await tmp[Symbol.asyncDispose]()
 })
 

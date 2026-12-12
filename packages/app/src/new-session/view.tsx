@@ -1,20 +1,20 @@
-import { useDialog } from "@opencode/ui/context/dialog"
-import { Tooltip } from "@opencode/ui/tooltip"
-import { Icon } from "@opencode/ui/icon"
-import { Slash } from "@opencode/ui/slash"
-import { Keybind } from "@opencode/ui/keybind"
+import { useDialog } from "@yannexus/ui/context/dialog"
+import { Tooltip } from "@yannexus/ui/tooltip"
+import { Icon } from "@yannexus/ui/icon"
+import { Slash } from "@yannexus/ui/slash"
+import { Keybind } from "@yannexus/ui/keybind"
 import { useCommand } from "@/shell/commands/command"
 import { Show, createMemo, createSignal, untrack, type JSX } from "solid-js"
 import { createStore } from "solid-js/store"
 import { createResizeObserver } from "@solid-primitives/resize-observer"
-import { getFilename } from "@opencode/util/path"
+import { getFilename } from "@yannexus/util/path"
 import {
   displayName,
   getProjectAvatarGenerated,
   getProjectAvatarSource,
   getProjectAvatarVariant,
   ProjectAvatar,
-} from "@opencode/ui/project-avatar"
+} from "@yannexus/ui/project-avatar"
 import { Schema } from "effect"
 import { createPresence } from "@/runtime/presence"
 import { Composer } from "@/composer/composer"

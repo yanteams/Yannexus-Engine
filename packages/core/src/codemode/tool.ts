@@ -1,7 +1,7 @@
 export * as CodeModeTool from "./tool.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import { CodeMode, Namespace, Tool } from "@opencode/codemode"
+import { ToolFailure } from "@yannexus/ai/effect"
+import { CodeMode, Namespace, Tool } from "@yannexus/codemode"
 import type {
   Content,
   Context as ToolContext,
@@ -10,7 +10,7 @@ import type {
   Metadata,
   Namespace as ToolNamespace,
   Result,
-} from "@opencode/schema/tool"
+} from "@yannexus/schema/tool"
 import { Clock, Context, Effect, Option, Ref, Schema, Semaphore } from "effect"
 import { Config } from "../config.js"
 import { Flag } from "../flag.js"
@@ -66,14 +66,14 @@ class Run extends Context.Service<
     readonly executeTool: (name: string, tool: Info, input: unknown) => Effect.Effect<unknown, unknown>
     readonly hooks: CodeMode.Hooks
   }
->()("@opencode/CodeModeTool/Run") {}
+>()("@yannexus/CodeModeTool/Run") {}
 
 export type Inventory = {
   readonly tools: ReadonlyMap<string, Info>
   readonly namespaces?: ReadonlyMap<string, ToolNamespace>
 }
 
-/** Reads `experimental.codemode_vm` (or `OPENCODE_FLAGS`) on every call; without one, it is off. */
+/** Reads `experimental.codemode_vm` (or `YANNEXUS_ENGINE_FLAGS`) on every call; without one, it is off. */
 const vmEnabled = Effect.gen(function* () {
   const overrides = (yield* Flag.Overrides) ?? ""
   for (const item of overrides

@@ -1,8 +1,8 @@
 import { expect } from "bun:test"
 import { Deferred, Effect, Fiber } from "effect"
-import { Credential } from "@opencode/core/credential"
-import { Integration } from "@opencode/schema/integration"
-import { LayerNode } from "@opencode/util/effect/layer-node"
+import { Credential } from "@yannexus/core/credential"
+import { Integration } from "@yannexus/schema/integration"
+import { LayerNode } from "@yannexus/util/effect/layer-node"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(LayerNode.compile(Credential.node))

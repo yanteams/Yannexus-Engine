@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process"
 import { powerSaveBlocker } from "electron"
 import { Schema } from "effect"
-import { builtinMainContext } from "@opencode/plugin/gui/builtin"
-import type { Plugin } from "@opencode/plugin/gui/main"
+import { builtinMainContext } from "@yannexus/plugin/gui/builtin"
+import type { Plugin } from "@yannexus/plugin/gui/main"
 import { Pairing } from "./contract"
 import { createDispatch } from "./dispatch"
 import {
@@ -84,7 +84,7 @@ const setup: Plugin.MainSetup = (ctx) => {
 
     commands.set(attempt, controller)
     execFile(
-      cli.command[0] ?? "opencode",
+      cli.command[0] ?? "yannexus-engine",
       [...cli.command.slice(1), "service", ...effect.args],
       { signal: AbortSignal.any([ctx.signal, controller.signal]), timeout: effect.timeoutMs, windowsHide: true },
       (error, stdout, stderr) => {

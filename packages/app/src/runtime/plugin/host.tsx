@@ -1,4 +1,4 @@
-import { abort } from "@opencode/util/abort"
+import { abort } from "@yannexus/util/abort"
 import {
   batch,
   catchError,
@@ -22,11 +22,11 @@ import {
   type ParentProps,
 } from "solid-js"
 import { createStore } from "solid-js/store"
-import { LifetimeContext, liveAccessor, PluginContext, type Bridge, type Entry } from "@opencode/plugin/gui/host"
-import type { BuiltinCatalog, BuiltinContext } from "@opencode/plugin/gui/builtin"
+import { LifetimeContext, liveAccessor, PluginContext, type Bridge, type Entry } from "@yannexus/plugin/gui/host"
+import type { BuiltinCatalog, BuiltinContext } from "@yannexus/plugin/gui/builtin"
 import { Predicate } from "effect"
-import { useDialog } from "@opencode/ui/context/dialog"
-import { pluralCategory, resolveTemplate } from "@opencode/ui/context/i18n"
+import { useDialog } from "@yannexus/ui/context/dialog"
+import { pluralCategory, resolveTemplate } from "@yannexus/ui/context/i18n"
 import {
   LinkHandler,
   type BaseContext,
@@ -49,8 +49,8 @@ import {
   type SessionRef,
   type SetupContext,
   type Token,
-} from "@opencode/plugin/gui"
-import { OpenCode, type OpenCodeClient } from "@opencode/client/promise"
+} from "@yannexus/plugin/gui"
+import { OpenCode, type OpenCodeClient } from "@yannexus/client/promise"
 import { useLanguage } from "@/runtime/i18n/language"
 import {
   createPluginDialogState,

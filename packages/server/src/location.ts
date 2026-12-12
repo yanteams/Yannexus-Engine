@@ -1,10 +1,10 @@
-import { FileSystem } from "@opencode/core/filesystem"
-import { Location } from "@opencode/core/location"
-import { Plugin } from "@opencode/core/plugin"
-import { LocationServiceMap } from "@opencode/core/location-services"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
-import { LocationNotFoundError, InvalidRequestError, ServiceUnavailableError } from "@opencode/protocol/errors"
+import { FileSystem } from "@yannexus/core/filesystem"
+import { Location } from "@yannexus/core/location"
+import { Plugin } from "@yannexus/core/plugin"
+import { LocationServiceMap } from "@yannexus/core/location-services"
+import { AbsolutePath } from "@yannexus/core/schema"
+import { Session } from "@yannexus/core/session"
+import { LocationNotFoundError, InvalidRequestError, ServiceUnavailableError } from "@yannexus/protocol/errors"
 import { Effect, Layer, Schema } from "effect"
 import { HttpServerRequest } from "effect/http"
 import { HttpApiMiddleware } from "effect/http-api"
@@ -13,7 +13,7 @@ import { missingSession } from "./handlers/session-error"
 export type LocationServices = Layer.Success<ReturnType<(typeof LocationServiceMap.Service)["get"]>>
 
 export class LocationMiddleware extends HttpApiMiddleware.Service<LocationMiddleware, { provides: LocationServices }>()(
-  "@opencode/HttpApiLocation",
+  "@yannexus/HttpApiLocation",
   { error: [LocationNotFoundError] },
 ) {}
 

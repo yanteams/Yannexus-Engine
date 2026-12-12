@@ -1,5 +1,5 @@
 import { app, bench, command, type LaunchContext, type Milestone } from "@hona/strobe"
-import { Service } from "@opencode/client/service"
+import { Service } from "@yannexus/client/service"
 import { spawn, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { basename, dirname, join } from "node:path"
@@ -62,15 +62,15 @@ export default bench({
     install: app("opencode", { gpuCache: "cold" }),
     // A contributor's `bun dev:desktop` in each variant's checkout, isolated under the launch's home.
     dev: command("bun dev:desktop", {
-      unset: ["OPENCODE_*", "OTEL_*", "SENTRY_*"],
+      unset: ["YANNEXUS_ENGINE_*", "OTEL_*", "SENTRY_*"],
       env: {
-        OPENCODE_CONFIG_DIR: "{home}/config",
-        OPENCODE_DB: "{home}/data/opencode.db",
-        OPENCODE_TEST_HOME: "{home}/home",
-        OPENCODE_TEST_ONBOARDING: "0",
-        OPENCODE_DESKTOP_TEST_ROOT: "{home}",
-        OPENCODE_DESKTOP_REMOTE_DEBUGGING_PORT: "0",
-        OPENCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION: "1",
+        YANNEXUS_ENGINE_CONFIG_DIR: "{home}/config",
+        YANNEXUS_ENGINE_DB: "{home}/data/opencode.db",
+        YANNEXUS_ENGINE_TEST_HOME: "{home}/home",
+        YANNEXUS_ENGINE_TEST_ONBOARDING: "0",
+        YANNEXUS_ENGINE_DESKTOP_TEST_ROOT: "{home}",
+        YANNEXUS_ENGINE_DESKTOP_REMOTE_DEBUGGING_PORT: "0",
+        YANNEXUS_ENGINE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION: "1",
         // The test root moves XDG_CACHE_HOME, which would make every start transpile the source CLI
         // from scratch; a contributor's dev start reuses Bun's own cache.
         BUN_RUNTIME_TRANSPILER_CACHE_PATH: process.env.BUN_RUNTIME_TRANSPILER_CACHE_PATH ?? bunTranspilerCache(),

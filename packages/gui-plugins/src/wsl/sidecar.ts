@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import { createServer } from "node:net"
 import { Predicate } from "effect"
-import type { MainContext } from "@opencode/plugin/gui/main"
+import type { MainContext } from "@yannexus/plugin/gui/main"
 import { type WslCommandLine, type WslRuntime, shellEscape, wslArgs } from "./runtime"
 
 export type WslSidecar = {
@@ -39,9 +39,9 @@ export async function spawnWslSidecar(
     'PATH=$(awk -v RS=: -v ORS=: \'$0 !~ /^\\/mnt\\//\' <<<"$PATH" | sed "s/:$//")',
     "export PATH",
     "export WSLENV=",
-    "export OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER=true",
-    "export OPENCODE_CLIENT=desktop",
-    `export OPENCODE_SERVER_PASSWORD=${shellEscape(password)}`,
+    "export YANNEXUS_ENGINE_EXPERIMENTAL_DISABLE_FILEWATCHER=true",
+    "export YANNEXUS_ENGINE_CLIENT=desktop",
+    `export YANNEXUS_ENGINE_SERVER_PASSWORD=${shellEscape(password)}`,
     'export XDG_STATE_HOME="$HOME/.local/state"',
     `exec ${shellEscape(opencode)} --log-level ${opts.packaged ? "warn" : "info"} serve --hostname 0.0.0.0 --port ${port}`,
   ].join("\n")

@@ -19,22 +19,22 @@ const channels = [
 ] as const
 
 function load(channel: string, target?: string): Configuration {
-  const previous = process.env.OPENCODE_CHANNEL
-  const previousTarget = process.env.OPENCODE_TARGET
-  process.env.OPENCODE_CHANNEL = channel
+  const previous = process.env.YANNEXUS_ENGINE_CHANNEL
+  const previousTarget = process.env.YANNEXUS_ENGINE_TARGET
+  process.env.YANNEXUS_ENGINE_CHANNEL = channel
 
-  if (target !== undefined) process.env.OPENCODE_TARGET = target
-  else delete process.env.OPENCODE_TARGET
+  if (target !== undefined) process.env.YANNEXUS_ENGINE_TARGET = target
+  else delete process.env.YANNEXUS_ENGINE_TARGET
 
   try {
     return getConfig()
   } finally {
-    delete process.env.OPENCODE_CHANNEL
-    delete process.env.OPENCODE_TARGET
+    delete process.env.YANNEXUS_ENGINE_CHANNEL
+    delete process.env.YANNEXUS_ENGINE_TARGET
 
-    if (previous !== undefined) process.env.OPENCODE_CHANNEL = previous
+    if (previous !== undefined) process.env.YANNEXUS_ENGINE_CHANNEL = previous
 
-    if (previousTarget !== undefined) process.env.OPENCODE_TARGET = previousTarget
+    if (previousTarget !== undefined) process.env.YANNEXUS_ENGINE_TARGET = previousTarget
   }
 }
 

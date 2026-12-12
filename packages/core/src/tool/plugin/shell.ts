@@ -1,10 +1,10 @@
 export * as ShellTool from "./shell.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import type { SessionHooks } from "@opencode/plugin/effect/session"
-import type { ShellCreateBefore } from "@opencode/plugin/effect/shell"
-import type { Tool } from "@opencode/schema/tool"
+import { ToolFailure } from "@yannexus/ai/effect"
+import type { Context } from "@yannexus/plugin/effect/plugin"
+import type { SessionHooks } from "@yannexus/plugin/effect/session"
+import type { ShellCreateBefore } from "@yannexus/plugin/effect/shell"
+import type { Tool } from "@yannexus/schema/tool"
 import { Deferred, Effect, Schema, Scope } from "effect"
 import { Environment } from "../../environment/index.js"
 import { Job } from "../../job.js"
@@ -200,7 +200,7 @@ export const Plugin = {
                     invocation.env.AGENT = "1"
                     invocation.env.OPENCODE = "1"
                     invocation.env.AI_AGENT ||= "opencode"
-                    invocation.env.OPENCODE_SESSION_ID = context.sessionID
+                    invocation.env.YANNEXUS_ENGINE_SESSION_ID = context.sessionID
                     finalTimeout = yield* prepare(invocation, context)
                   }),
               )

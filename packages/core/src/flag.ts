@@ -1,8 +1,8 @@
 export * as Flag from "./flag.js"
 
 import { Context, Effect, Option, Record } from "effect"
-import { ConfigFlag } from "@opencode/schema/config/flag"
-import type { Document, Entry } from "@opencode/schema/config"
+import { ConfigFlag } from "@yannexus/schema/config/flag"
+import type { Document, Entry } from "@yannexus/schema/config"
 import { App } from "./app.js"
 import { Config } from "./config.js"
 
@@ -15,22 +15,22 @@ export interface State {
 }
 
 /**
- * `OPENCODE_FLAGS`, a comma-separated list such as `schedules,-media_blob`; a leading `-` turns a flag off, and
+ * `YANNEXUS_ENGINE_FLAGS`, a comma-separated list such as `schedules,-media_blob`; a leading `-` turns a flag off, and
  * `all` turns every flag on unless the same list opts one out, as in `all,-media_blob`.
  */
-export const Overrides = Context.Reference<string | undefined>("@opencode/Flag/Overrides", {
-  defaultValue: () => process.env.OPENCODE_FLAGS,
+export const Overrides = Context.Reference<string | undefined>("@yannexus/Flag/Overrides", {
+  defaultValue: () => process.env.YANNEXUS_ENGINE_FLAGS,
 })
 
 // Any other channel, such as a release or a branch preview build, keeps flags off so none turns on by accident.
 const onByDefault = (channel: string) => channel === "local" || channel === "dev"
 
 /**
- * Resolves every flag: `OPENCODE_FLAGS` (`-key`, then `all`), then `experimental.<key>` from the highest-priority
+ * Resolves every flag: `YANNEXUS_ENGINE_FLAGS` (`-key`, then `all`), then `experimental.<key>` from the highest-priority
  * document that sets `experimental` (the same document every other `experimental` setting reads), then `all_flags: true`
  * from the highest-priority document that sets `all_flags`, so a global switch survives a project's own `experimental`
  * block, then on for local and dev builds. `all_flags: false` falls through rather than turning flags off.
- * A remote kill switch belongs above `OPENCODE_FLAGS` here.
+ * A remote kill switch belongs above `YANNEXUS_ENGINE_FLAGS` here.
  */
 export function resolve(input: {
   readonly entries: readonly Entry[]
@@ -63,7 +63,7 @@ export function resolve(input: {
   })
 }
 
-/** {@link resolve} for this process's channel and `OPENCODE_FLAGS`, for synchronous readers of config entries. */
+/** {@link resolve} for this process's channel and `YANNEXUS_ENGINE_FLAGS`, for synchronous readers of config entries. */
 export const resolver = Effect.gen(function* () {
   const app = yield* App.Metadata
   const overrides = yield* Overrides

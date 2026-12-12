@@ -1,55 +1,55 @@
 import { NodeFileSystem } from "@effect/platform-node"
-import { compile, emitEffectImported, emitEffectShape, emitPromise, write } from "@opencode/httpapi-codegen"
+import { compile, emitEffectImported, emitEffectShape, emitPromise, write } from "@yannexus/httpapi-codegen"
 import {
   ClientApi,
   clientNamespace,
   effectOmitEndpoints,
   groupNames,
   promiseOmitEndpoints,
-} from "@opencode/protocol/client"
-import { Agent } from "@opencode/schema/agent"
-import { Artifact } from "@opencode/schema/artifact"
-import { Command } from "@opencode/schema/command"
-import { Config } from "@opencode/schema/config"
-import { Credential } from "@opencode/schema/credential"
-import { Event } from "@opencode/schema/event"
-import { EventLog } from "@opencode/schema/event-log"
-import { FileDiff } from "@opencode/schema/file-diff"
-import { FileSystem } from "@opencode/schema/filesystem"
-import { Form } from "@opencode/schema/form"
-import { Generate } from "@opencode/schema/generate"
-import { Instruction } from "@opencode/schema/instruction"
-import { InstructionEntry } from "@opencode/schema/instruction-entry"
-import { Integration } from "@opencode/schema/integration"
-import { Job } from "@opencode/schema/job"
-import { Location } from "@opencode/schema/location"
-import { Mcp } from "@opencode/schema/mcp"
-import { Model } from "@opencode/schema/model"
-import { Money } from "@opencode/schema/money"
-import { Permission } from "@opencode/schema/permission"
-import { PermissionSaved } from "@opencode/schema/permission-saved"
-import { Plugin } from "@opencode/schema/plugin"
-import { Project } from "@opencode/schema/project"
-import { Worktree } from "@opencode/schema/worktree"
-import { AgentAttachment, FileAttachment, Prompt, PromptMention } from "@opencode/schema/prompt"
-import { PromptInput } from "@opencode/schema/prompt-input"
-import { Provider } from "@opencode/schema/provider"
-import { Pty } from "@opencode/schema/pty"
-import { PtyTicket } from "@opencode/schema/pty-ticket"
-import { Question } from "@opencode/schema/question"
-import { Reference } from "@opencode/schema/reference"
-import { AbsolutePath, RelativePath } from "@opencode/schema/schema"
-import { Schedule } from "@opencode/schema/schedule"
-import { Session } from "@opencode/schema/session"
-import { SessionMessage } from "@opencode/schema/session-message"
-import { SessionInbox } from "@opencode/schema/session-inbox"
-import { Shell } from "@opencode/schema/shell"
-import { Skill } from "@opencode/schema/skill"
-import { Snapshot } from "@opencode/schema/snapshot"
-import { UsageLimits } from "@opencode/schema/usage-limits"
-import { Vcs } from "@opencode/schema/vcs"
-import { WebSearch } from "@opencode/schema/websearch"
-import { Workspace } from "@opencode/schema/workspace"
+} from "@yannexus/protocol/client"
+import { Agent } from "@yannexus/schema/agent"
+import { Artifact } from "@yannexus/schema/artifact"
+import { Command } from "@yannexus/schema/command"
+import { Config } from "@yannexus/schema/config"
+import { Credential } from "@yannexus/schema/credential"
+import { Event } from "@yannexus/schema/event"
+import { EventLog } from "@yannexus/schema/event-log"
+import { FileDiff } from "@yannexus/schema/file-diff"
+import { FileSystem } from "@yannexus/schema/filesystem"
+import { Form } from "@yannexus/schema/form"
+import { Generate } from "@yannexus/schema/generate"
+import { Instruction } from "@yannexus/schema/instruction"
+import { InstructionEntry } from "@yannexus/schema/instruction-entry"
+import { Integration } from "@yannexus/schema/integration"
+import { Job } from "@yannexus/schema/job"
+import { Location } from "@yannexus/schema/location"
+import { Mcp } from "@yannexus/schema/mcp"
+import { Model } from "@yannexus/schema/model"
+import { Money } from "@yannexus/schema/money"
+import { Permission } from "@yannexus/schema/permission"
+import { PermissionSaved } from "@yannexus/schema/permission-saved"
+import { Plugin } from "@yannexus/schema/plugin"
+import { Project } from "@yannexus/schema/project"
+import { Worktree } from "@yannexus/schema/worktree"
+import { AgentAttachment, FileAttachment, Prompt, PromptMention } from "@yannexus/schema/prompt"
+import { PromptInput } from "@yannexus/schema/prompt-input"
+import { Provider } from "@yannexus/schema/provider"
+import { Pty } from "@yannexus/schema/pty"
+import { PtyTicket } from "@yannexus/schema/pty-ticket"
+import { Question } from "@yannexus/schema/question"
+import { Reference } from "@yannexus/schema/reference"
+import { AbsolutePath, RelativePath } from "@yannexus/schema/schema"
+import { Schedule } from "@yannexus/schema/schedule"
+import { Session } from "@yannexus/schema/session"
+import { SessionMessage } from "@yannexus/schema/session-message"
+import { SessionInbox } from "@yannexus/schema/session-inbox"
+import { Shell } from "@yannexus/schema/shell"
+import { Skill } from "@yannexus/schema/skill"
+import { Snapshot } from "@yannexus/schema/snapshot"
+import { UsageLimits } from "@yannexus/schema/usage-limits"
+import { Vcs } from "@yannexus/schema/vcs"
+import { WebSearch } from "@yannexus/schema/websearch"
+import { Workspace } from "@yannexus/schema/workspace"
 import { Effect, Schema } from "effect"
 import { fileURLToPath } from "url"
 
@@ -66,54 +66,54 @@ const effectContract = compile(ClientApi, {
   aliases: true,
 })
 const effectTypeReferences = [
-  ...namespaceTypes("Agent", "@opencode/schema/agent", Agent),
-  ...namespaceTypes("Artifact", "@opencode/schema/artifact", Artifact),
-  ...namespaceTypes("Command", "@opencode/schema/command", Command),
-  ...namespaceTypes("Config", "@opencode/schema/config", Config),
-  ...namespaceTypes("Credential", "@opencode/schema/credential", Credential),
-  ...namespaceTypes("Event", "@opencode/schema/event", Event),
-  ...namespaceTypes("EventLog", "@opencode/schema/event-log", EventLog),
-  ...namespaceTypes("FileDiff", "@opencode/schema/file-diff", FileDiff),
-  ...namespaceTypes("FileSystem", "@opencode/schema/filesystem", FileSystem),
-  ...namespaceTypes("Form", "@opencode/schema/form", Form),
-  ...namespaceTypes("Generate", "@opencode/schema/generate", Generate),
-  ...namespaceTypes("Instruction", "@opencode/schema/instruction", Instruction),
-  ...namespaceTypes("InstructionEntry", "@opencode/schema/instruction-entry", InstructionEntry),
-  ...namespaceTypes("Integration", "@opencode/schema/integration", Integration),
-  ...namespaceTypes("Job", "@opencode/schema/job", Job),
-  typeReference("Location.PublicRef", "@opencode/schema/location", Location.PublicRef),
-  typeReference("Location.PublicInfo", "@opencode/schema/location", Location.PublicInfo),
-  ...namespaceTypes("Mcp", "@opencode/schema/mcp", Mcp),
-  ...namespaceTypes("Model", "@opencode/schema/model", Model),
-  ...namespaceTypes("Money", "@opencode/schema/money", Money),
-  ...namespaceTypes("Permission", "@opencode/schema/permission", Permission),
-  ...namespaceTypes("PermissionSaved", "@opencode/schema/permission-saved", PermissionSaved),
-  ...namespaceTypes("Plugin", "@opencode/schema/plugin", Plugin),
-  ...namespaceTypes("Project", "@opencode/schema/project", Project),
-  ...namespaceTypes("Worktree", "@opencode/schema/worktree", Worktree),
-  ...namespaceTypes("PromptInput", "@opencode/schema/prompt-input", PromptInput),
-  ...namespaceTypes("Provider", "@opencode/schema/provider", Provider),
-  ...namespaceTypes("Pty", "@opencode/schema/pty", Pty),
-  ...namespaceTypes("PtyTicket", "@opencode/schema/pty-ticket", PtyTicket),
-  ...namespaceTypes("Question", "@opencode/schema/question", Question),
-  ...namespaceTypes("Reference", "@opencode/schema/reference", Reference),
-  ...namespaceTypes("Schedule", "@opencode/schema/schedule", Schedule),
-  ...namespaceTypes("Session", "@opencode/schema/session", Session),
-  ...namespaceTypes("SessionMessage", "@opencode/schema/session-message", SessionMessage),
-  ...namespaceTypes("SessionInbox", "@opencode/schema/session-inbox", SessionInbox),
-  ...namespaceTypes("Shell", "@opencode/schema/shell", Shell),
-  ...namespaceTypes("Skill", "@opencode/schema/skill", Skill),
-  ...namespaceTypes("Snapshot", "@opencode/schema/snapshot", Snapshot),
-  ...namespaceTypes("UsageLimits", "@opencode/schema/usage-limits", UsageLimits),
-  ...namespaceTypes("Vcs", "@opencode/schema/vcs", Vcs),
-  ...namespaceTypes("WebSearch", "@opencode/schema/websearch", WebSearch),
-  ...namespaceTypes("Workspace", "@opencode/schema/workspace", Workspace),
-  typeReference("Prompt", "@opencode/schema/prompt", Prompt),
-  typeReference("PromptMention", "@opencode/schema/prompt", PromptMention),
-  typeReference("FileAttachment", "@opencode/schema/prompt", FileAttachment),
-  typeReference("AgentAttachment", "@opencode/schema/prompt", AgentAttachment),
-  typeReference("AbsolutePath", "@opencode/schema/schema", AbsolutePath),
-  typeReference("RelativePath", "@opencode/schema/schema", RelativePath),
+  ...namespaceTypes("Agent", "@yannexus/schema/agent", Agent),
+  ...namespaceTypes("Artifact", "@yannexus/schema/artifact", Artifact),
+  ...namespaceTypes("Command", "@yannexus/schema/command", Command),
+  ...namespaceTypes("Config", "@yannexus/schema/config", Config),
+  ...namespaceTypes("Credential", "@yannexus/schema/credential", Credential),
+  ...namespaceTypes("Event", "@yannexus/schema/event", Event),
+  ...namespaceTypes("EventLog", "@yannexus/schema/event-log", EventLog),
+  ...namespaceTypes("FileDiff", "@yannexus/schema/file-diff", FileDiff),
+  ...namespaceTypes("FileSystem", "@yannexus/schema/filesystem", FileSystem),
+  ...namespaceTypes("Form", "@yannexus/schema/form", Form),
+  ...namespaceTypes("Generate", "@yannexus/schema/generate", Generate),
+  ...namespaceTypes("Instruction", "@yannexus/schema/instruction", Instruction),
+  ...namespaceTypes("InstructionEntry", "@yannexus/schema/instruction-entry", InstructionEntry),
+  ...namespaceTypes("Integration", "@yannexus/schema/integration", Integration),
+  ...namespaceTypes("Job", "@yannexus/schema/job", Job),
+  typeReference("Location.PublicRef", "@yannexus/schema/location", Location.PublicRef),
+  typeReference("Location.PublicInfo", "@yannexus/schema/location", Location.PublicInfo),
+  ...namespaceTypes("Mcp", "@yannexus/schema/mcp", Mcp),
+  ...namespaceTypes("Model", "@yannexus/schema/model", Model),
+  ...namespaceTypes("Money", "@yannexus/schema/money", Money),
+  ...namespaceTypes("Permission", "@yannexus/schema/permission", Permission),
+  ...namespaceTypes("PermissionSaved", "@yannexus/schema/permission-saved", PermissionSaved),
+  ...namespaceTypes("Plugin", "@yannexus/schema/plugin", Plugin),
+  ...namespaceTypes("Project", "@yannexus/schema/project", Project),
+  ...namespaceTypes("Worktree", "@yannexus/schema/worktree", Worktree),
+  ...namespaceTypes("PromptInput", "@yannexus/schema/prompt-input", PromptInput),
+  ...namespaceTypes("Provider", "@yannexus/schema/provider", Provider),
+  ...namespaceTypes("Pty", "@yannexus/schema/pty", Pty),
+  ...namespaceTypes("PtyTicket", "@yannexus/schema/pty-ticket", PtyTicket),
+  ...namespaceTypes("Question", "@yannexus/schema/question", Question),
+  ...namespaceTypes("Reference", "@yannexus/schema/reference", Reference),
+  ...namespaceTypes("Schedule", "@yannexus/schema/schedule", Schedule),
+  ...namespaceTypes("Session", "@yannexus/schema/session", Session),
+  ...namespaceTypes("SessionMessage", "@yannexus/schema/session-message", SessionMessage),
+  ...namespaceTypes("SessionInbox", "@yannexus/schema/session-inbox", SessionInbox),
+  ...namespaceTypes("Shell", "@yannexus/schema/shell", Shell),
+  ...namespaceTypes("Skill", "@yannexus/schema/skill", Skill),
+  ...namespaceTypes("Snapshot", "@yannexus/schema/snapshot", Snapshot),
+  ...namespaceTypes("UsageLimits", "@yannexus/schema/usage-limits", UsageLimits),
+  ...namespaceTypes("Vcs", "@yannexus/schema/vcs", Vcs),
+  ...namespaceTypes("WebSearch", "@yannexus/schema/websearch", WebSearch),
+  ...namespaceTypes("Workspace", "@yannexus/schema/workspace", Workspace),
+  typeReference("Prompt", "@yannexus/schema/prompt", Prompt),
+  typeReference("PromptMention", "@yannexus/schema/prompt", PromptMention),
+  typeReference("FileAttachment", "@yannexus/schema/prompt", FileAttachment),
+  typeReference("AgentAttachment", "@yannexus/schema/prompt", AgentAttachment),
+  typeReference("AbsolutePath", "@yannexus/schema/schema", AbsolutePath),
+  typeReference("RelativePath", "@yannexus/schema/schema", RelativePath),
 ]
 
 await Effect.runPromise(
@@ -139,7 +139,7 @@ await Effect.runPromise(
           outputTypes: {
             "event.subscribe": {
               name: "OpenCodeEvent",
-              import: 'import type { OpenCodeEvent } from "@opencode/protocol/groups/event"',
+              import: 'import type { OpenCodeEvent } from "@yannexus/protocol/groups/event"',
             },
           },
         }),

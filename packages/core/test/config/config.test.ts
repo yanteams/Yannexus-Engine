@@ -2,33 +2,33 @@ import path from "path"
 import fs from "fs/promises"
 import { describe, expect, test } from "bun:test"
 import { Arbitrary, Effect, Fiber, Layer, Logger, Schema, Stream } from "effect"
-import { Config } from "@opencode/core/config"
-import { ConfigDiscovery } from "@opencode/core/config/discovery"
-import { ConfigIntegration } from "@opencode/core/config/integration"
-import { Directory, Document, type Entry, Event, Info } from "@opencode/schema/config"
-import { ConfigModel } from "@opencode/schema/config/model"
-import { ConfigProvider } from "@opencode/schema/config/provider"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Credential } from "@opencode/core/credential"
+import { Config } from "@yannexus/core/config"
+import { ConfigDiscovery } from "@yannexus/core/config/discovery"
+import { ConfigIntegration } from "@yannexus/core/config/integration"
+import { Directory, Document, type Entry, Event, Info } from "@yannexus/schema/config"
+import { ConfigModel } from "@yannexus/schema/config/model"
+import { ConfigProvider } from "@yannexus/schema/config/provider"
+import { AppNodeBuilder } from "@yannexus/core/effect/app-node-builder"
+import { makeGlobalNode } from "@yannexus/util/effect/app-node"
+import { LayerNode } from "@yannexus/util/effect/layer-node"
+import { Credential } from "@yannexus/core/credential"
 import { ConfigV1 } from "../fixture/v1-config/config"
-import { ConfigPermissionV1 } from "@opencode/core/v1/config/permission"
-import { ConfigNormalize } from "@opencode/core/config/normalize"
-import { ConfigVariable } from "@opencode/core/config/variable"
-import { FSUtil } from "@opencode/util/fs-util"
-import { Watcher } from "@opencode/core/filesystem/watcher"
-import { Bus } from "@opencode/core/bus"
-import { Global } from "@opencode/util/global"
-import { Location } from "@opencode/core/location"
-import { Project } from "@opencode/core/project"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { WellKnown } from "@opencode/core/wellknown"
-import { KV } from "@opencode/core/kv"
-import { ManagedPolicy } from "@opencode/core/managed-policy"
-import { Wildcard } from "@opencode/core/util/wildcard"
-import { Integration } from "@opencode/schema/integration"
+import { ConfigPermissionV1 } from "@yannexus/core/v1/config/permission"
+import { ConfigNormalize } from "@yannexus/core/config/normalize"
+import { ConfigVariable } from "@yannexus/core/config/variable"
+import { FSUtil } from "@yannexus/util/fs-util"
+import { Watcher } from "@yannexus/core/filesystem/watcher"
+import { Bus } from "@yannexus/core/bus"
+import { Global } from "@yannexus/util/global"
+import { Location } from "@yannexus/core/location"
+import { Project } from "@yannexus/core/project"
+import { Provider } from "@yannexus/core/provider"
+import { AbsolutePath } from "@yannexus/core/schema"
+import { WellKnown } from "@yannexus/core/wellknown"
+import { KV } from "@yannexus/core/kv"
+import { ManagedPolicy } from "@yannexus/core/managed-policy"
+import { Wildcard } from "@yannexus/core/util/wildcard"
+import { Integration } from "@yannexus/schema/integration"
 import { emptyCredentialNode, emptyWellknownNode } from "../fixture/config-nodes"
 import { withEnv } from "../fixture/env"
 import { location } from "../fixture/location"
@@ -253,7 +253,7 @@ describe("Config", () => {
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) => {
         // The global config dir is the project's own .yannexus (as isolated
-        // hosts pin OPENCODE_CONFIG_DIR), and the location is the project under
+        // hosts pin YANNEXUS_ENGINE_CONFIG_DIR), and the location is the project under
         // a symlinked spelling, so the walk reaches the same directory under a
         // different string than the global root.
         const real = path.join(tmp.path, "real")
@@ -1187,7 +1187,7 @@ describe("Config", () => {
             `${path.join(project, "yannexus.json")}:$:invalid`,
             `${malformed}:$:invalid`,
             "https://invalid.example.com:$:invalid",
-            "OPENCODE_CONFIG_CONTENT:$:invalid",
+            "YANNEXUS_ENGINE_CONFIG_CONTENT:$:invalid",
           ].toSorted(),
         )
         expect(JSON.stringify(output)).not.toContain("secret")
@@ -1596,9 +1596,9 @@ describe("Config", () => {
   it.live("substitutes environment variables and relative file contents", () =>
     withEnv(
       {
-        OPENCODE_TEST_FLAG: "false",
-        OPENCODE_TEST_MCP_TOKEN: String.raw`C:\Users\new\"secret"`,
-        OPENCODE_TEST_MISSING: undefined,
+        YANNEXUS_ENGINE_TEST_FLAG: "false",
+        YANNEXUS_ENGINE_TEST_MCP_TOKEN: String.raw`C:\Users\new\"secret"`,
+        YANNEXUS_ENGINE_TEST_MISSING: undefined,
       },
       () =>
         withTempDir((tmp) =>
@@ -1610,15 +1610,15 @@ describe("Config", () => {
                   path.join(tmp.path, "yannexus.jsonc"),
                   `{
                       // Ignored reference: {file:.}
-                      "username": "user-{env:OPENCODE_TEST_MISSING}",
-                      "snapshots": {env:OPENCODE_TEST_FLAG},
+                      "username": "user-{env:YANNEXUS_ENGINE_TEST_MISSING}",
+                      "snapshots": {env:YANNEXUS_ENGINE_TEST_FLAG},
                       "mcp": {
                         "servers": {
                           "remote": {
                             "type": "remote",
                             "url": "https://example.com/mcp",
                             "headers": {
-                              "Authorization": "Bearer {env:OPENCODE_TEST_MCP_TOKEN}",
+                              "Authorization": "Bearer {env:YANNEXUS_ENGINE_TEST_MCP_TOKEN}",
                               "X-Token": "{file:token.txt}",
                               "X-Missing": "Bearer {file:~/.opencode-test-missing/key}",
                               "X-Folder": "{file:.}"

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/patchmark",
+  "name": "@yannexus/patchmark",
   "version": "2.2.6",
   "private": true,
   "type": "module",

@@ -83,11 +83,11 @@ const skipComponentsLab = {
 }
 
 export const channel = (() => {
-  const raw = process.env.OPENCODE_CHANNEL
+  const raw = process.env.YANNEXUS_ENGINE_CHANNEL
 
   if (raw === "local" || raw === "dev" || raw === "beta" || raw === "prod") return raw
 
-  if (process.env.OPENCODE_CHANNEL === "latest") return "prod"
+  if (process.env.YANNEXUS_ENGINE_CHANNEL === "latest") return "prod"
 
   return "dev"
 })()

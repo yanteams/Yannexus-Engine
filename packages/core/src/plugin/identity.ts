@@ -1,9 +1,9 @@
 export * as IdentityPlugin from "./identity.js"
 
-import { SystemPart } from "@opencode/ai/effect"
-import { define } from "@opencode/plugin/effect/plugin"
-import type { SessionHooks } from "@opencode/plugin/effect/session"
-import { Model } from "@opencode/schema/model"
+import { SystemPart } from "@yannexus/ai/effect"
+import { define } from "@yannexus/plugin/effect/plugin"
+import type { SessionHooks } from "@yannexus/plugin/effect/session"
+import { Model } from "@yannexus/schema/model"
 import { Effect } from "effect"
 import { OptimizePlugin } from "./optimize.js"
 

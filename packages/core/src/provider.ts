@@ -1,19 +1,19 @@
 export * as Provider from "./provider.js"
 
 import { Context, Effect, Layer, Option, Schema, Stream, Struct } from "effect"
-import { Provider } from "@opencode/schema/provider"
-import { Model } from "@opencode/schema/model"
-import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { HttpTimeout, type ProviderPackage } from "@opencode/ai/effect"
-import { isRecord } from "@opencode/util/record"
-import { Npm } from "@opencode/util/npm"
+import { Provider } from "@yannexus/schema/provider"
+import { Model } from "@yannexus/schema/model"
+import { makeLocationNode } from "@yannexus/util/effect/app-node"
+import { HttpTimeout, type ProviderPackage } from "@yannexus/ai/effect"
+import { isRecord } from "@yannexus/util/record"
+import { Npm } from "@yannexus/util/npm"
 import type { DeepMutable } from "./schema.js"
-import { importModule, resolveModule } from "@opencode/util/runtime-import"
+import { importModule, resolveModule } from "@yannexus/util/runtime-import"
 import { Bus } from "./bus.js"
 import { Integration } from "./integration.js"
 import { State } from "./state.js"
 import { IntegrationConnection } from "./integration/connection.js"
-import { Credential } from "@opencode/schema/credential"
+import { Credential } from "@yannexus/schema/credential"
 import { Location } from "./location.js"
 import { freeze } from "immer"
 import { AISDKNative } from "./aisdk-native.js"
@@ -29,7 +29,7 @@ export function packageName(value: undefined): undefined
 export function packageName(value: string | undefined): string | undefined
 export function packageName(value: string | undefined) {
   // Native provider entrypoints can persist in user configuration across the npm scope migration.
-  if (value?.startsWith("@opencode-ai/ai/")) return value.replace("@opencode-ai/", "@opencode/")
+  if (value?.startsWith("@opencode-ai/ai/")) return value.replace("@opencode-ai/", "@yannexus/")
   if (value === undefined || !isAISDK(value)) return value
   return value.slice(AISDK_PREFIX.length)
 }
@@ -45,142 +45,142 @@ export class LoadError extends Schema.TaggedError<LoadError>()("Provider.LoadErr
 
 const packages = new Map<string, Promise<unknown>>()
 const builtins = new Map<string, () => Promise<unknown>>([
-  ["@opencode/ai/providers/alibaba", () => import("@opencode/ai/providers/alibaba")],
-  ["@opencode/ai/providers/alibaba/chat", () => import("@opencode/ai/providers/alibaba/chat")],
-  ["@opencode/ai/providers/alibaba/messages", () => import("@opencode/ai/providers/alibaba/messages")],
-  ["@opencode/ai/providers/alibaba/responses", () => import("@opencode/ai/providers/alibaba/responses")],
-  ["@opencode/ai/providers/alibaba/images", () => import("@opencode/ai/providers/alibaba/images")],
-  ["@opencode/ai/providers/amazon-bedrock", () => import("@opencode/ai/providers/amazon-bedrock")],
-  ["@opencode/ai/providers/amazon-bedrock/mantle", () => import("@opencode/ai/providers/amazon-bedrock/mantle")],
+  ["@yannexus/ai/providers/alibaba", () => import("@yannexus/ai/providers/alibaba")],
+  ["@yannexus/ai/providers/alibaba/chat", () => import("@yannexus/ai/providers/alibaba/chat")],
+  ["@yannexus/ai/providers/alibaba/messages", () => import("@yannexus/ai/providers/alibaba/messages")],
+  ["@yannexus/ai/providers/alibaba/responses", () => import("@yannexus/ai/providers/alibaba/responses")],
+  ["@yannexus/ai/providers/alibaba/images", () => import("@yannexus/ai/providers/alibaba/images")],
+  ["@yannexus/ai/providers/amazon-bedrock", () => import("@yannexus/ai/providers/amazon-bedrock")],
+  ["@yannexus/ai/providers/amazon-bedrock/mantle", () => import("@yannexus/ai/providers/amazon-bedrock/mantle")],
   [
-    "@opencode/ai/providers/amazon-bedrock/mantle/chat",
-    () => import("@opencode/ai/providers/amazon-bedrock/mantle/chat"),
+    "@yannexus/ai/providers/amazon-bedrock/mantle/chat",
+    () => import("@yannexus/ai/providers/amazon-bedrock/mantle/chat"),
   ],
   [
-    "@opencode/ai/providers/amazon-bedrock/mantle/messages",
-    () => import("@opencode/ai/providers/amazon-bedrock/mantle/messages"),
+    "@yannexus/ai/providers/amazon-bedrock/mantle/messages",
+    () => import("@yannexus/ai/providers/amazon-bedrock/mantle/messages"),
   ],
   [
-    "@opencode/ai/providers/amazon-bedrock/mantle/responses",
-    () => import("@opencode/ai/providers/amazon-bedrock/mantle/responses"),
+    "@yannexus/ai/providers/amazon-bedrock/mantle/responses",
+    () => import("@yannexus/ai/providers/amazon-bedrock/mantle/responses"),
   ],
-  ["@opencode/ai/providers/anthropic", () => import("@opencode/ai/providers/anthropic")],
-  ["@opencode/ai/providers/anthropic-compatible", () => import("@opencode/ai/providers/anthropic-compatible")],
-  ["@opencode/ai/providers/azure", () => import("@opencode/ai/providers/azure")],
-  ["@opencode/ai/providers/azure/chat", () => import("@opencode/ai/providers/azure/chat")],
-  ["@opencode/ai/providers/azure/responses", () => import("@opencode/ai/providers/azure/responses")],
-  ["@opencode/ai/providers/azure/images", () => import("@opencode/ai/providers/azure/images")],
-  ["@opencode/ai/providers/azure/messages", () => import("@opencode/ai/providers/azure/messages")],
-  ["@opencode/ai/providers/baseten", () => import("@opencode/ai/providers/baseten")],
-  ["@opencode/ai/providers/baseten/decisions", () => import("@opencode/ai/providers/baseten/decisions")],
-  ["@opencode/ai/providers/cerebras", () => import("@opencode/ai/providers/cerebras")],
-  ["@opencode/ai/providers/cloudflare-ai-gateway", () => import("@opencode/ai/providers/cloudflare-ai-gateway")],
+  ["@yannexus/ai/providers/anthropic", () => import("@yannexus/ai/providers/anthropic")],
+  ["@yannexus/ai/providers/anthropic-compatible", () => import("@yannexus/ai/providers/anthropic-compatible")],
+  ["@yannexus/ai/providers/azure", () => import("@yannexus/ai/providers/azure")],
+  ["@yannexus/ai/providers/azure/chat", () => import("@yannexus/ai/providers/azure/chat")],
+  ["@yannexus/ai/providers/azure/responses", () => import("@yannexus/ai/providers/azure/responses")],
+  ["@yannexus/ai/providers/azure/images", () => import("@yannexus/ai/providers/azure/images")],
+  ["@yannexus/ai/providers/azure/messages", () => import("@yannexus/ai/providers/azure/messages")],
+  ["@yannexus/ai/providers/baseten", () => import("@yannexus/ai/providers/baseten")],
+  ["@yannexus/ai/providers/baseten/decisions", () => import("@yannexus/ai/providers/baseten/decisions")],
+  ["@yannexus/ai/providers/cerebras", () => import("@yannexus/ai/providers/cerebras")],
+  ["@yannexus/ai/providers/cloudflare-ai-gateway", () => import("@yannexus/ai/providers/cloudflare-ai-gateway")],
   [
-    "@opencode/ai/providers/cloudflare-ai-gateway/decisions",
-    () => import("@opencode/ai/providers/cloudflare-ai-gateway/decisions"),
+    "@yannexus/ai/providers/cloudflare-ai-gateway/decisions",
+    () => import("@yannexus/ai/providers/cloudflare-ai-gateway/decisions"),
   ],
-  ["@opencode/ai/providers/cloudflare-workers-ai", () => import("@opencode/ai/providers/cloudflare-workers-ai")],
+  ["@yannexus/ai/providers/cloudflare-workers-ai", () => import("@yannexus/ai/providers/cloudflare-workers-ai")],
   [
-    "@opencode/ai/providers/cloudflare-workers-ai/decisions",
-    () => import("@opencode/ai/providers/cloudflare-workers-ai/decisions"),
-  ],
-  [
-    "@opencode/ai/providers/cloudflare-workers-ai/images",
-    () => import("@opencode/ai/providers/cloudflare-workers-ai/images"),
-  ],
-  ["@opencode/ai/providers/cohere", () => import("@opencode/ai/providers/cohere")],
-  ["@opencode/ai/providers/cohere/chat", () => import("@opencode/ai/providers/cohere/chat")],
-  ["@opencode/ai/providers/deepinfra", () => import("@opencode/ai/providers/deepinfra")],
-  ["@opencode/ai/providers/deepseek", () => import("@opencode/ai/providers/deepseek")],
-  ["@opencode/ai/providers/digitalocean", () => import("@opencode/ai/providers/digitalocean")],
-  ["@opencode/ai/providers/digitalocean/decisions", () => import("@opencode/ai/providers/digitalocean/decisions")],
-  ["@opencode/ai/providers/digitalocean/images", () => import("@opencode/ai/providers/digitalocean/images")],
-  ["@opencode/ai/providers/digitalocean/responses", () => import("@opencode/ai/providers/digitalocean/responses")],
-  ["@opencode/ai/providers/fireworks", () => import("@opencode/ai/providers/fireworks")],
-  ["@opencode/ai/providers/google", () => import("@opencode/ai/providers/google")],
-  ["@opencode/ai/providers/google/interactions", () => import("@opencode/ai/providers/google/interactions")],
-  ["@opencode/ai/providers/google/images", () => import("@opencode/ai/providers/google/images")],
-  ["@opencode/ai/providers/google-vertex", () => import("@opencode/ai/providers/google-vertex")],
-  ["@opencode/ai/providers/google-vertex/chat", () => import("@opencode/ai/providers/google-vertex/chat")],
-  ["@opencode/ai/providers/google-vertex/gemini", () => import("@opencode/ai/providers/google-vertex/gemini")],
-  [
-    "@opencode/ai/providers/google-vertex/interactions",
-    () => import("@opencode/ai/providers/google-vertex/interactions"),
-  ],
-  ["@opencode/ai/providers/google-vertex/messages", () => import("@opencode/ai/providers/google-vertex/messages")],
-  ["@opencode/ai/providers/google-vertex/mistral", () => import("@opencode/ai/providers/google-vertex/mistral")],
-  ["@opencode/ai/providers/google-vertex/responses", () => import("@opencode/ai/providers/google-vertex/responses")],
-  ["@opencode/ai/providers/google-vertex/images", () => import("@opencode/ai/providers/google-vertex/images")],
-  ["@opencode/ai/providers/google-vertex-messages", () => import("@opencode/ai/providers/google-vertex-messages")],
-  ["@opencode/ai/providers/groq", () => import("@opencode/ai/providers/groq")],
-  ["@opencode/ai/providers/meta", () => import("@opencode/ai/providers/meta")],
-  ["@opencode/ai/providers/meta/chat", () => import("@opencode/ai/providers/meta/chat")],
-  ["@opencode/ai/providers/meta/images", () => import("@opencode/ai/providers/meta/images")],
-  ["@opencode/ai/providers/meta/messages", () => import("@opencode/ai/providers/meta/messages")],
-  ["@opencode/ai/providers/meta/responses", () => import("@opencode/ai/providers/meta/responses")],
-  ["@opencode/ai/providers/minimax", () => import("@opencode/ai/providers/minimax")],
-  ["@opencode/ai/providers/minimax/chat", () => import("@opencode/ai/providers/minimax/chat")],
-  ["@opencode/ai/providers/minimax/images", () => import("@opencode/ai/providers/minimax/images")],
-  ["@opencode/ai/providers/minimax/messages", () => import("@opencode/ai/providers/minimax/messages")],
-  ["@opencode/ai/providers/minimax/responses", () => import("@opencode/ai/providers/minimax/responses")],
-  ["@opencode/ai/providers/mistral", () => import("@opencode/ai/providers/mistral")],
-  ["@opencode/ai/providers/moonshot", () => import("@opencode/ai/providers/moonshot")],
-  ["@opencode/ai/providers/moonshot/chat", () => import("@opencode/ai/providers/moonshot/chat")],
-  ["@opencode/ai/providers/moonshot/messages", () => import("@opencode/ai/providers/moonshot/messages")],
-  ["@opencode/ai/providers/moonshot/responses", () => import("@opencode/ai/providers/moonshot/responses")],
-  ["@opencode/ai/providers/openai", () => import("@opencode/ai/providers/openai")],
-  ["@opencode/ai/providers/openai/chat", () => import("@opencode/ai/providers/openai/chat")],
-  ["@opencode/ai/providers/openai/responses", () => import("@opencode/ai/providers/openai/responses")],
-  ["@opencode/ai/providers/openai/images", () => import("@opencode/ai/providers/openai/images")],
-  ["@opencode/ai/providers/openai-compatible", () => import("@opencode/ai/providers/openai-compatible")],
-  [
-    "@opencode/ai/providers/openai-compatible/responses",
-    () => import("@opencode/ai/providers/openai-compatible/responses"),
-  ],
-  ["@opencode/ai/providers/openai-compatible/images", () => import("@opencode/ai/providers/openai-compatible/images")],
-  [
-    "@opencode/ai/providers/openai-compatible-responses",
-    () => import("@opencode/ai/providers/openai-compatible-responses"),
-  ],
-  ["@opencode/ai/providers/opencode/decisions", () => import("@opencode/ai/providers/opencode/decisions")],
-  ["@opencode/ai/providers/openrouter", () => import("@opencode/ai/providers/openrouter")],
-  ["@opencode/ai/providers/openrouter/decisions", () => import("@opencode/ai/providers/openrouter/decisions")],
-  ["@opencode/ai/providers/openrouter/images", () => import("@opencode/ai/providers/openrouter/images")],
-  ["@opencode/ai/providers/openrouter/responses", () => import("@opencode/ai/providers/openrouter/responses")],
-  ["@opencode/ai/providers/togetherai", () => import("@opencode/ai/providers/togetherai")],
-  ["@opencode/ai/providers/typesafe-ai/decisions", () => import("@opencode/ai/providers/typesafe-ai/decisions")],
-  ["@opencode/ai/providers/venice", () => import("@opencode/ai/providers/venice")],
-  ["@opencode/ai/providers/venice/responses", () => import("@opencode/ai/providers/venice/responses")],
-  ["@opencode/ai/providers/vercel-ai-gateway", () => import("@opencode/ai/providers/vercel-ai-gateway")],
-  ["@opencode/ai/providers/vercel-ai-gateway/chat", () => import("@opencode/ai/providers/vercel-ai-gateway/chat")],
-  [
-    "@opencode/ai/providers/vercel-ai-gateway/messages",
-    () => import("@opencode/ai/providers/vercel-ai-gateway/messages"),
+    "@yannexus/ai/providers/cloudflare-workers-ai/decisions",
+    () => import("@yannexus/ai/providers/cloudflare-workers-ai/decisions"),
   ],
   [
-    "@opencode/ai/providers/vercel-ai-gateway/responses",
-    () => import("@opencode/ai/providers/vercel-ai-gateway/responses"),
+    "@yannexus/ai/providers/cloudflare-workers-ai/images",
+    () => import("@yannexus/ai/providers/cloudflare-workers-ai/images"),
+  ],
+  ["@yannexus/ai/providers/cohere", () => import("@yannexus/ai/providers/cohere")],
+  ["@yannexus/ai/providers/cohere/chat", () => import("@yannexus/ai/providers/cohere/chat")],
+  ["@yannexus/ai/providers/deepinfra", () => import("@yannexus/ai/providers/deepinfra")],
+  ["@yannexus/ai/providers/deepseek", () => import("@yannexus/ai/providers/deepseek")],
+  ["@yannexus/ai/providers/digitalocean", () => import("@yannexus/ai/providers/digitalocean")],
+  ["@yannexus/ai/providers/digitalocean/decisions", () => import("@yannexus/ai/providers/digitalocean/decisions")],
+  ["@yannexus/ai/providers/digitalocean/images", () => import("@yannexus/ai/providers/digitalocean/images")],
+  ["@yannexus/ai/providers/digitalocean/responses", () => import("@yannexus/ai/providers/digitalocean/responses")],
+  ["@yannexus/ai/providers/fireworks", () => import("@yannexus/ai/providers/fireworks")],
+  ["@yannexus/ai/providers/google", () => import("@yannexus/ai/providers/google")],
+  ["@yannexus/ai/providers/google/interactions", () => import("@yannexus/ai/providers/google/interactions")],
+  ["@yannexus/ai/providers/google/images", () => import("@yannexus/ai/providers/google/images")],
+  ["@yannexus/ai/providers/google-vertex", () => import("@yannexus/ai/providers/google-vertex")],
+  ["@yannexus/ai/providers/google-vertex/chat", () => import("@yannexus/ai/providers/google-vertex/chat")],
+  ["@yannexus/ai/providers/google-vertex/gemini", () => import("@yannexus/ai/providers/google-vertex/gemini")],
+  [
+    "@yannexus/ai/providers/google-vertex/interactions",
+    () => import("@yannexus/ai/providers/google-vertex/interactions"),
+  ],
+  ["@yannexus/ai/providers/google-vertex/messages", () => import("@yannexus/ai/providers/google-vertex/messages")],
+  ["@yannexus/ai/providers/google-vertex/mistral", () => import("@yannexus/ai/providers/google-vertex/mistral")],
+  ["@yannexus/ai/providers/google-vertex/responses", () => import("@yannexus/ai/providers/google-vertex/responses")],
+  ["@yannexus/ai/providers/google-vertex/images", () => import("@yannexus/ai/providers/google-vertex/images")],
+  ["@yannexus/ai/providers/google-vertex-messages", () => import("@yannexus/ai/providers/google-vertex-messages")],
+  ["@yannexus/ai/providers/groq", () => import("@yannexus/ai/providers/groq")],
+  ["@yannexus/ai/providers/meta", () => import("@yannexus/ai/providers/meta")],
+  ["@yannexus/ai/providers/meta/chat", () => import("@yannexus/ai/providers/meta/chat")],
+  ["@yannexus/ai/providers/meta/images", () => import("@yannexus/ai/providers/meta/images")],
+  ["@yannexus/ai/providers/meta/messages", () => import("@yannexus/ai/providers/meta/messages")],
+  ["@yannexus/ai/providers/meta/responses", () => import("@yannexus/ai/providers/meta/responses")],
+  ["@yannexus/ai/providers/minimax", () => import("@yannexus/ai/providers/minimax")],
+  ["@yannexus/ai/providers/minimax/chat", () => import("@yannexus/ai/providers/minimax/chat")],
+  ["@yannexus/ai/providers/minimax/images", () => import("@yannexus/ai/providers/minimax/images")],
+  ["@yannexus/ai/providers/minimax/messages", () => import("@yannexus/ai/providers/minimax/messages")],
+  ["@yannexus/ai/providers/minimax/responses", () => import("@yannexus/ai/providers/minimax/responses")],
+  ["@yannexus/ai/providers/mistral", () => import("@yannexus/ai/providers/mistral")],
+  ["@yannexus/ai/providers/moonshot", () => import("@yannexus/ai/providers/moonshot")],
+  ["@yannexus/ai/providers/moonshot/chat", () => import("@yannexus/ai/providers/moonshot/chat")],
+  ["@yannexus/ai/providers/moonshot/messages", () => import("@yannexus/ai/providers/moonshot/messages")],
+  ["@yannexus/ai/providers/moonshot/responses", () => import("@yannexus/ai/providers/moonshot/responses")],
+  ["@yannexus/ai/providers/openai", () => import("@yannexus/ai/providers/openai")],
+  ["@yannexus/ai/providers/openai/chat", () => import("@yannexus/ai/providers/openai/chat")],
+  ["@yannexus/ai/providers/openai/responses", () => import("@yannexus/ai/providers/openai/responses")],
+  ["@yannexus/ai/providers/openai/images", () => import("@yannexus/ai/providers/openai/images")],
+  ["@yannexus/ai/providers/openai-compatible", () => import("@yannexus/ai/providers/openai-compatible")],
+  [
+    "@yannexus/ai/providers/openai-compatible/responses",
+    () => import("@yannexus/ai/providers/openai-compatible/responses"),
+  ],
+  ["@yannexus/ai/providers/openai-compatible/images", () => import("@yannexus/ai/providers/openai-compatible/images")],
+  [
+    "@yannexus/ai/providers/openai-compatible-responses",
+    () => import("@yannexus/ai/providers/openai-compatible-responses"),
+  ],
+  ["@yannexus/ai/providers/opencode/decisions", () => import("@yannexus/ai/providers/opencode/decisions")],
+  ["@yannexus/ai/providers/openrouter", () => import("@yannexus/ai/providers/openrouter")],
+  ["@yannexus/ai/providers/openrouter/decisions", () => import("@yannexus/ai/providers/openrouter/decisions")],
+  ["@yannexus/ai/providers/openrouter/images", () => import("@yannexus/ai/providers/openrouter/images")],
+  ["@yannexus/ai/providers/openrouter/responses", () => import("@yannexus/ai/providers/openrouter/responses")],
+  ["@yannexus/ai/providers/togetherai", () => import("@yannexus/ai/providers/togetherai")],
+  ["@yannexus/ai/providers/typesafe-ai/decisions", () => import("@yannexus/ai/providers/typesafe-ai/decisions")],
+  ["@yannexus/ai/providers/venice", () => import("@yannexus/ai/providers/venice")],
+  ["@yannexus/ai/providers/venice/responses", () => import("@yannexus/ai/providers/venice/responses")],
+  ["@yannexus/ai/providers/vercel-ai-gateway", () => import("@yannexus/ai/providers/vercel-ai-gateway")],
+  ["@yannexus/ai/providers/vercel-ai-gateway/chat", () => import("@yannexus/ai/providers/vercel-ai-gateway/chat")],
+  [
+    "@yannexus/ai/providers/vercel-ai-gateway/messages",
+    () => import("@yannexus/ai/providers/vercel-ai-gateway/messages"),
   ],
   [
-    "@opencode/ai/providers/vercel-ai-gateway/decisions",
-    () => import("@opencode/ai/providers/vercel-ai-gateway/decisions"),
+    "@yannexus/ai/providers/vercel-ai-gateway/responses",
+    () => import("@yannexus/ai/providers/vercel-ai-gateway/responses"),
   ],
-  ["@opencode/ai/providers/vercel-ai-gateway/images", () => import("@opencode/ai/providers/vercel-ai-gateway/images")],
-  ["@opencode/ai/providers/xai", () => import("@opencode/ai/providers/xai")],
-  ["@opencode/ai/providers/xai/images", () => import("@opencode/ai/providers/xai/images")],
-  ["@opencode/ai/providers/zai", () => import("@opencode/ai/providers/zai")],
-  ["@opencode/ai/providers/zai/chat", () => import("@opencode/ai/providers/zai/chat")],
-  ["@opencode/ai/providers/zai/images", () => import("@opencode/ai/providers/zai/images")],
-  ["@opencode/ai/providers/zai-coding-plan", () => import("@opencode/ai/providers/zai-coding-plan")],
-  ["@opencode/ai/providers/zai-coding-plan/chat", () => import("@opencode/ai/providers/zai-coding-plan/chat")],
-  ["@opencode/ai/providers/zai-coding-plan/messages", () => import("@opencode/ai/providers/zai-coding-plan/messages")],
   [
-    "@opencode/ai/providers/zai-coding-plan/responses",
-    () => import("@opencode/ai/providers/zai-coding-plan/responses"),
+    "@yannexus/ai/providers/vercel-ai-gateway/decisions",
+    () => import("@yannexus/ai/providers/vercel-ai-gateway/decisions"),
+  ],
+  ["@yannexus/ai/providers/vercel-ai-gateway/images", () => import("@yannexus/ai/providers/vercel-ai-gateway/images")],
+  ["@yannexus/ai/providers/xai", () => import("@yannexus/ai/providers/xai")],
+  ["@yannexus/ai/providers/xai/images", () => import("@yannexus/ai/providers/xai/images")],
+  ["@yannexus/ai/providers/zai", () => import("@yannexus/ai/providers/zai")],
+  ["@yannexus/ai/providers/zai/chat", () => import("@yannexus/ai/providers/zai/chat")],
+  ["@yannexus/ai/providers/zai/images", () => import("@yannexus/ai/providers/zai/images")],
+  ["@yannexus/ai/providers/zai-coding-plan", () => import("@yannexus/ai/providers/zai-coding-plan")],
+  ["@yannexus/ai/providers/zai-coding-plan/chat", () => import("@yannexus/ai/providers/zai-coding-plan/chat")],
+  ["@yannexus/ai/providers/zai-coding-plan/messages", () => import("@yannexus/ai/providers/zai-coding-plan/messages")],
+  [
+    "@yannexus/ai/providers/zai-coding-plan/responses",
+    () => import("@yannexus/ai/providers/zai-coding-plan/responses"),
   ],
 ])
 
-/** Native `@opencode/ai/providers/*` entrypoints bundled with Core and loadable by name from config. */
+/** Native `@yannexus/ai/providers/*` entrypoints bundled with Core and loadable by name from config. */
 export const builtinPackages: ReadonlySet<string> = new Set(builtins.keys())
 
 export const loadPackage = Effect.fn("Provider.loadPackage")(function* (input: string, npm?: Npm.Interface) {
@@ -188,7 +188,7 @@ export const loadPackage = Effect.fn("Provider.loadPackage")(function* (input: s
   const builtin = builtins.get(specifier)
   if (builtin) return yield* importPackage(specifier, specifier, builtin)
   const resolved = yield* Effect.sync(() => {
-    if (specifier.startsWith("file://") || specifier.startsWith("@opencode/ai/")) return specifier
+    if (specifier.startsWith("file://") || specifier.startsWith("@yannexus/ai/")) return specifier
     try {
       return import.meta.resolve(specifier)
     } catch {
@@ -318,7 +318,7 @@ export type Info = Provider.Info
 
 export type MutableInfo = DeepMutable<Info>
 
-export { Event } from "@opencode/schema/provider"
+export { Event } from "@yannexus/schema/provider"
 
 /** Provider metadata owns its drafts; model definitions remain immutable inputs. */
 export type Definition = {
@@ -358,7 +358,7 @@ export interface Interface extends State.Transformable<Editor> {
   readonly snapshot: () => Effect.Effect<Snapshot>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/Provider") {}
+export class Service extends Context.Service<Service, Interface>()("@yannexus/Provider") {}
 
 // Every location references the same index for a shared immutable definition array.
 const definitions = new WeakMap<readonly Model.Info[], Map<ID, ReadonlyMap<Model.ID, Model.Info>>>()

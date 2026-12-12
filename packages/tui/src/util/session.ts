@@ -1,5 +1,5 @@
-import type { ModelInfo, SessionMessageInfo } from "@opencode/client"
-import { lastAssistantWithUsage } from "@opencode/client/solid"
+import type { ModelInfo, SessionMessageInfo } from "@yannexus/client"
+import { lastAssistantWithUsage } from "@yannexus/client/solid"
 import { Locale } from "./locale"
 
 type SessionNode = {

@@ -1,8 +1,8 @@
 import { createSignal, onCleanup, Show, untrack } from "solid-js"
-import { ComposerPill, createKeyed, type ComposerPillProps, type Plugin } from "@opencode/plugin/gui"
-import { Goal } from "@opencode/schema/goal"
-import { Button } from "@opencode/ui/button"
-import { showToast } from "@opencode/ui/toast"
+import { ComposerPill, createKeyed, type ComposerPillProps, type Plugin } from "@yannexus/plugin/gui"
+import { Goal } from "@yannexus/schema/goal"
+import { Button } from "@yannexus/ui/button"
+import { showToast } from "@yannexus/ui/toast"
 import type GoalDefinition from "./index"
 import {
   createGoalState,

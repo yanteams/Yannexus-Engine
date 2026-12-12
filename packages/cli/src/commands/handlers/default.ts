@@ -1,6 +1,6 @@
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
-import { run } from "@opencode/tui"
+import { LayerNode } from "@yannexus/util/effect/layer-node"
+import { Global } from "@yannexus/util/global"
+import { run } from "@yannexus/tui"
 import { Commands } from "../commands"
 import { Runtime } from "../../framework/runtime"
 import { Config } from "../../config"
@@ -8,11 +8,11 @@ import { Context, Effect, FileSystem, Option, Queue, Schedule, Semaphore } from 
 import { ServerConnection } from "../../services/server-connection"
 import { Updater } from "../../services/updater"
 import { UpdatePreflight } from "../../services/update-preflight"
-import { Npm } from "@opencode/util/npm"
-import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_HIGHLIGHTS, OPENCODE_VERSION } from "../../version"
+import { Npm } from "@yannexus/util/npm"
+import { YANNEXUS_ENGINE_ARTIFACT, YANNEXUS_ENGINE_CHANNEL, YANNEXUS_ENGINE_HIGHLIGHTS, YANNEXUS_ENGINE_VERSION } from "../../version"
 import { Env } from "../../env"
-import { Service } from "@opencode/client/effect/service"
-import { OpenCode } from "@opencode/client/promise"
+import { Service } from "@yannexus/client/effect/service"
+import { OpenCode } from "@yannexus/client/promise"
 import { findSession } from "../../session-target"
 import { errorMessage } from "../../util/error"
 
@@ -95,10 +95,10 @@ export default Runtime.handler(Commands, (input) =>
     const service = server.service
     yield* run({
       app: {
-        name: process.env.OPENCODE_CLIENT ?? OPENCODE_ARTIFACT,
-        version: OPENCODE_VERSION,
-        channel: process.env.OPENCODE_TUI_CHANNEL ?? OPENCODE_CHANNEL,
-        highlights: OPENCODE_HIGHLIGHTS,
+        name: process.env.YANNEXUS_ENGINE_CLIENT ?? YANNEXUS_ENGINE_ARTIFACT,
+        version: YANNEXUS_ENGINE_VERSION,
+        channel: process.env.YANNEXUS_ENGINE_TUI_CHANNEL ?? YANNEXUS_ENGINE_CHANNEL,
+        highlights: YANNEXUS_ENGINE_HIGHLIGHTS,
       },
       server: {
         endpoint: server.endpoint,

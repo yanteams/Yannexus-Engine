@@ -1,9 +1,9 @@
-import type { FileSystem } from "@opencode/core/filesystem"
+import type { FileSystem } from "@yannexus/core/filesystem"
 import fs from "fs/promises"
 import path from "path"
 import { describe, expect } from "bun:test"
-import { Event } from "@opencode/schema/config"
-import { Money } from "@opencode/schema/money"
+import { Event } from "@yannexus/schema/config"
+import { Money } from "@yannexus/schema/money"
 import {
   Context,
   DateTime,
@@ -24,25 +24,25 @@ import {
   Stream,
 } from "effect"
 import { TestClock } from "effect/testing"
-import { Agent } from "@opencode/core/agent"
-import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
-import { LayerNode } from "@opencode/util/effect/layer-node"
-import { Global } from "@opencode/util/global"
-import { LocationServiceMap, type LocationServices } from "@opencode/core/location-services"
-import { LocationActivity } from "@opencode/core/location-activity"
-import { Location } from "@opencode/core/location"
-import { LocationLifecycle } from "@opencode/core/location-lifecycle"
-import { Config } from "@opencode/core/config"
-import { LocationWatcher } from "@opencode/core/filesystem/location-watcher"
-import { Plugin } from "@opencode/core/plugin"
-import { Model } from "@opencode/core/model"
-import { Project } from "@opencode/core/project"
-import { Provider } from "@opencode/core/provider"
-import { AbsolutePath } from "@opencode/core/schema"
-import { Session } from "@opencode/core/session"
-import { Workspace } from "@opencode/core/workspace"
-import { SessionEvent } from "@opencode/core/session/event"
-import { SessionRunnerModel } from "@opencode/core/session/runner/model"
+import { Agent } from "@yannexus/core/agent"
+import { AppNodeBuilder } from "@yannexus/core/effect/app-node-builder"
+import { LayerNode } from "@yannexus/util/effect/layer-node"
+import { Global } from "@yannexus/util/global"
+import { LocationServiceMap, type LocationServices } from "@yannexus/core/location-services"
+import { LocationActivity } from "@yannexus/core/location-activity"
+import { Location } from "@yannexus/core/location"
+import { LocationLifecycle } from "@yannexus/core/location-lifecycle"
+import { Config } from "@yannexus/core/config"
+import { LocationWatcher } from "@yannexus/core/filesystem/location-watcher"
+import { Plugin } from "@yannexus/core/plugin"
+import { Model } from "@yannexus/core/model"
+import { Project } from "@yannexus/core/project"
+import { Provider } from "@yannexus/core/provider"
+import { AbsolutePath } from "@yannexus/core/schema"
+import { Session } from "@yannexus/core/session"
+import { Workspace } from "@yannexus/core/workspace"
+import { SessionEvent } from "@yannexus/core/session/event"
+import { SessionRunnerModel } from "@yannexus/core/session/runner/model"
 import { tmpdir, tmpdirScoped } from "./fixture/tmpdir"
 import { tempGlobalLayer } from "./fixture/global"
 import { offlineModels } from "./fixture/models"
@@ -709,7 +709,7 @@ describe("LocationServiceMap", () => {
             const modelState = yield* Model.Service
             yield* providers.transform((editor) => {
               editor.update(Provider.ID.make("aliased"), (provider) => {
-                provider.package = "@opencode/ai/providers/openai"
+                provider.package = "@yannexus/ai/providers/openai"
               })
               editor.models.update(Provider.ID.make("aliased"), Model.ID.make("fast"), (model) => {
                 // Catalog id and package model id intentionally differ, like gpt-5.5-fast -> gpt-5.5.

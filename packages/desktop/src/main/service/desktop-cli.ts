@@ -48,7 +48,7 @@ export const layer = Layer.effect(
       const home = app.getPath("home")
       yield* runInstaller(cli.binary, home)
 
-      return path.join(home, ".opencode", "bin", "opencode")
+      return path.join(home, ".yannexus-engine", "bin", "yannexus-engine")
     })
 
     return Service.of({ resolve, install })
@@ -56,8 +56,8 @@ export const layer = Layer.effect(
 )
 
 const make = Effect.fn("DesktopCli.resolve")(function* () {
-  const development = !app.isPackaged && process.env.OPENCODE_DESKTOP_CLI_DEV
-  const version = process.env.OPENCODE_VERSION ?? "local"
+  const development = !app.isPackaged && process.env.YANNEXUS_ENGINE_DESKTOP_CLI_DEV
+  const version = process.env.YANNEXUS_ENGINE_VERSION ?? "local"
 
   const cli = development
     ? {
@@ -69,12 +69,12 @@ const make = Effect.fn("DesktopCli.resolve")(function* () {
           "run",
           "--cwd",
           development,
-          "--define=OPENCODE_VERSION=process.env.OPENCODE_VERSION",
+          "--define=YANNEXUS_ENGINE_VERSION=process.env.YANNEXUS_ENGINE_VERSION",
           "src/index.ts",
         ],
         binary: undefined,
       }
-    : yield* resolveBundledCli(!app.isPackaged && process.env.OPENCODE_DESKTOP_ISOLATED_SERVER === "1")
+    : yield* resolveBundledCli(!app.isPackaged && process.env.YANNEXUS_ENGINE_DESKTOP_ISOLATED_SERVER === "1")
 
   return cli satisfies Resolved
 })

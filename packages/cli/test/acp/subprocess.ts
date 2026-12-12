@@ -82,10 +82,10 @@ export async function createAcpFixture(
       const acp = spawnAcp({
         env: isolatedEnv(root, {
           USERPROFILE: root,
-          OPENCODE_CONFIG: undefined,
-          OPENCODE_CONFIG_CONTENT: undefined,
-          OPENCODE_DISABLE_AUTOUPDATE: "true",
-          OPENCODE_MODELS_PATH: models,
+          YANNEXUS_ENGINE_CONFIG: undefined,
+          YANNEXUS_ENGINE_CONFIG_CONTENT: undefined,
+          YANNEXUS_ENGINE_DISABLE_AUTOUPDATE: "true",
+          YANNEXUS_ENGINE_MODELS_PATH: models,
         }),
       })
       processes.add(acp)

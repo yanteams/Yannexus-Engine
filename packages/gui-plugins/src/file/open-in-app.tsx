@@ -1,11 +1,11 @@
 import { createMemo, createSignal, For, onCleanup, Show, type JSX, type ParentProps } from "solid-js"
-import { AppIcon } from "@opencode/ui/app-icon"
-import { Icon } from "@opencode/ui/icon"
-import { Menu } from "@opencode/ui/menu"
-import { Loader } from "@opencode/ui/loader"
-import { SplitButton, SplitButtonAction, SplitButtonMenuTrigger } from "@opencode/ui/split-button"
-import { showToast } from "@opencode/ui/toast"
-import { Tooltip } from "@opencode/ui/tooltip"
+import { AppIcon } from "@yannexus/ui/app-icon"
+import { Icon } from "@yannexus/ui/icon"
+import { Menu } from "@yannexus/ui/menu"
+import { Loader } from "@yannexus/ui/loader"
+import { SplitButton, SplitButtonAction, SplitButtonMenuTrigger } from "@yannexus/ui/split-button"
+import { showToast } from "@yannexus/ui/toast"
+import { Tooltip } from "@yannexus/ui/tooltip"
 import {
   createKeyed,
   usePlugin,
@@ -13,7 +13,7 @@ import {
   type OS,
   type MountedSession,
   type SessionScreen,
-} from "@opencode/plugin/gui"
+} from "@yannexus/plugin/gui"
 import type { OpenApp } from "./apps"
 import { useShared } from "./context"
 

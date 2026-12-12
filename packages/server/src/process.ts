@@ -1,15 +1,15 @@
 export * as ServerProcess from "./process"
 
 import { NodeHttpServer } from "@effect/platform-node"
-import { Bus } from "@opencode/core/bus"
-import { SessionRestart } from "@opencode/core/session/execution/restart"
-import { Schedule } from "@opencode/core/schedule"
-import { InstallationEvent } from "@opencode/schema/installation-event"
-import { hasPtyConnectTicketURL } from "@opencode/protocol/groups/pty"
-import { hasPersistentPtyConnectTicketURL } from "@opencode/protocol/groups/persistent-pty"
-import { hasMcpClientTicketURL } from "@opencode/protocol/groups/mcp"
-import { isPairingConnectURL } from "@opencode/protocol/groups/server"
-import { Global } from "@opencode/util/global"
+import { Bus } from "@yannexus/core/bus"
+import { SessionRestart } from "@yannexus/core/session/execution/restart"
+import { Schedule } from "@yannexus/core/schedule"
+import { InstallationEvent } from "@yannexus/schema/installation-event"
+import { hasPtyConnectTicketURL } from "@yannexus/protocol/groups/pty"
+import { hasPersistentPtyConnectTicketURL } from "@yannexus/protocol/groups/persistent-pty"
+import { hasMcpClientTicketURL } from "@yannexus/protocol/groups/mcp"
+import { isPairingConnectURL } from "@yannexus/protocol/groups/server"
+import { Global } from "@yannexus/util/global"
 import { Cause, Context, Effect, Exit, Latch, Layer, Option, Ref, Scope } from "effect"
 import { HttpMiddleware, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { NetAddress } from "effect/net"
@@ -187,7 +187,7 @@ function dispatch(
   urls: () => ReadonlyArray<string>,
   tmp: string,
 ): App {
-  const auth = ServerAuth.Config.of({ password: Option.some(password), username: "opencode" })
+  const auth = ServerAuth.Config.of({ password: Option.some(password), username: "yannexus" })
   return Effect.gen(function* () {
     const request = yield* HttpServerRequest.HttpServerRequest
     const url = new URL(request.url, "http://localhost")

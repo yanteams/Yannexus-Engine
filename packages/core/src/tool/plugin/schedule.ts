@@ -1,9 +1,9 @@
 export * as ScheduleTools from "./schedule.js"
 
-import { ToolFailure } from "@opencode/ai/effect"
-import type { Context } from "@opencode/plugin/effect/plugin"
-import { optional } from "@opencode/schema/schema"
-import type { Session } from "@opencode/schema/session"
+import { ToolFailure } from "@yannexus/ai/effect"
+import type { Context } from "@yannexus/plugin/effect/plugin"
+import { optional } from "@yannexus/schema/schema"
+import type { Session } from "@yannexus/schema/session"
 import { DateTime, Effect, Option, Schema } from "effect"
 import { Config } from "../../config.js"
 import { ConfigEntryObserver } from "../../config/plugin/entry-observer.js"

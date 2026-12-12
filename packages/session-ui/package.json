@@ -1,5 +1,5 @@
 {
-  "name": "@opencode/session-ui",
+  "name": "@yannexus/session-ui",
   "version": "2.2.6",
   "private": true,
   "type": "module",
@@ -71,10 +71,10 @@
   "dependencies": {
     "@kitlangton/solid-motion": "0.2.2",
     "@kobalte/core": "catalog:",
-    "@opencode/client": "workspace:*",
-    "@opencode/patchmark": "workspace:*",
-    "@opencode/ui": "workspace:*",
-    "@opencode/util": "workspace:*",
+    "@yannexus/client": "workspace:*",
+    "@yannexus/patchmark": "workspace:*",
+    "@yannexus/ui": "workspace:*",
+    "@yannexus/util": "workspace:*",
     "@pierre/diffs": "catalog:",
     "@pierre/highlights": "catalog:",
     "@solid-primitives/event-listener": "catalog:",
