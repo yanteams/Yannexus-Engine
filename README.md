@@ -45,7 +45,19 @@ Binary nằm trong `packages/cli/dist/cli-<nền tảng>/bin/`. Đặt phiên b�
 YANNEXUS_ENGINE_VERSION=2.2.6-yannexus.2 bun run build:engine
 ```
 
-`bun run build:engine` chỉ build cho nền tảng của máy đang chạy.
+`bun run build:engine` chỉ build cho nền tảng của máy đang chạy; thêm `--all` để build mọi nền tảng. `bun run package:engine` đóng gói các bản đã build vào `release/` kèm `SHA512SUMS`.
+
+## Build bản phát hành trên Windows
+
+`script/release.ps1` cài gói, build, đóng gói, kiểm tra `SHA512SUMS` và chạy thử binary Windows:
+
+```powershell
+.\script\release.ps1                                   # Windows x64
+.\script\release.ps1 -Version 2.2.6-yannexus.2 -All    # mọi nền tảng
+.\script\release.ps1 -Version 2.2.6-yannexus.2 -Tag    # build, kiểm tra rồi gắn tag để GitHub phát hành
+```
+
+Dùng Bun riêng: `-Bun <đường dẫn bun.exe>` hoặc biến `YANNEXUS_BUN`. File phát hành nằm trong `release\`.
 
 ## Phát hành
 
