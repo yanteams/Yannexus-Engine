@@ -1,6 +1,6 @@
-# opencode-pty
+# yannexus-pty
 
-Moved from [anomalyco/opencode-pty](https://github.com/anomalyco/opencode-pty)
+Moved from [anomalyco/yannexus-pty](https://github.com/anomalyco/yannexus-pty)
 (at 443945a, v0.3.1). It lives in the OpenCode monorepo at
 `packages/process-daemon`; run the commands below from that directory.
 
@@ -17,7 +17,7 @@ terminals. Observer commands connect to an existing daemon without taking owners
 The service uses a private authenticated local byte stream (Unix socket or Windows
 named pipe) and an atomic registration file.
 
-Integrations launch `opencode-pty daemon --name NAME [--runtime-dir DIR]` (protocol 8).
+Integrations launch `yannexus-pty daemon --name NAME [--runtime-dir DIR]` (protocol 8).
 The server must claim the daemon within 5 seconds by sending the authenticated
 framed envelope `{"token":"...","request":{"op":"own","instance_id":"..."}}`.
 The response is `{"type":"owned"}`; that connection stays open as the sole
@@ -40,18 +40,18 @@ is persisted.
 
 Every command requires `--name NAME`, which selects the runtime directory
 `DIR/NAME`. `--runtime-dir DIR` is optional and defaults to OpenCode's state
-directory, `${XDG_STATE_HOME:-~/.local/state}/opencode/pty`. Names are a single
+directory, `${XDG_STATE_HOME:-~/.local/state}/yannexus-engine/pty`. Names are a single
 path component of letters, digits, `.`, `_`, or `-`. The registration
 (`service.json`) and lock (`service.lock`) live in that directory. They only
 default to a temporary directory when no home directory exists, because macOS deletes unaccessed regular files
-there after three days. The socket defaults to `/tmp/opencode-pty-<uid>/` to fit
+there after three days. The socket defaults to `/tmp/yannexus-pty-<uid>/` to fit
 socket path limits; temporary cleaners skip sockets. A stopping daemon removes
 its own files and runtime directory, and a starting daemon removes abandoned
 sibling runtime directories older than ten minutes.
 
 On Unix, set `YANNEXUS_ENGINE_PTY_SOCKET_DIR` to use a different socket directory. The
 value must be an absolute path without `..` components. Sockets go in an
-`opencode-pty-<uid>` child of that directory, which gets the existing ownership
+`yannexus-pty-<uid>` child of that directory, which gets the existing ownership
 and symlink checks and mode `0700`; the directory itself is left unchanged.
 Socket path length limits still apply. Registration and lock files continue to
 use the runtime directory.
@@ -72,7 +72,7 @@ polls every 25 ms.
 
 The Windows named-pipe backend keeps protocol 8 and the registration fields
 `instance_id`, `pid`, `protocol`, `socket`, `token`, and `features`. Treat `socket` as an opaque
-local endpoint: on Windows it is `\\.\pipe\opencode-pty-<instance_id>`, not a
+local endpoint: on Windows it is `\\.\pipe\yannexus-pty-<instance_id>`, not a
 filesystem socket. A random per-instance name, exclusive first pipe instance,
 current-user access control, and rejection of remote clients protect the endpoint;
 the private registration file remains the discovery and authentication source.
@@ -92,9 +92,9 @@ it never calls the potentially unbounded `FlushFileBuffers`. Stopping acceptance
 retains a pipe instance until registration is removed, preventing namespace
 squatting during cleanup.
 
-On Windows, `opencode-pty daemon --name NAME [--runtime-dir DIR]` uses the same
+On Windows, `yannexus-pty daemon --name NAME [--runtime-dir DIR]` uses the same
 `DIR/NAME` runtime directory; the default `DIR` resolves through `XDG_STATE_HOME`
-or the user profile's `.local\state\opencode\pty`, matching OpenCode's state
+or the user profile's `.local\state\yannexus-engine\pty`, matching OpenCode's state
 directory. The runtime directory must be absolute. Storage entries must not be
 reparse points or owned by another user; the directory, lock, and registration
 use protected current-user-only ACLs, and clients verify the registration's owner
@@ -121,7 +121,7 @@ sending the token. Discard a connection after any read/write timeout.
 ## Architecture
 
 ```text
-opencode-pty process
+yannexus-pty process
 ├── atomic private service registration
 ├── authenticated framed IPC
 ├── terminal registry
@@ -299,7 +299,7 @@ stack-trace helper, which otherwise fails to compile for ARM64.
 The workflow runs on pull requests and pushes to `dev` that touch
 `packages/process-daemon`, independently of the release workflow.
 It checks formatting, builds the executable, runs all enabled tests, and checks
-`opencode-pty.exe --version`. It also copies the library test executable out of
+`yannexus-pty.exe --version`. It also copies the library test executable out of
 the build tree and runs it without Cargo's DLL search paths, verifying that
 libghostty is statically linked. It does not publish packages or releases.
 
@@ -356,51 +356,23 @@ gh run view RUN_ID --repo anomalyco/opencode --log-failed
 
 ## Releases
 
-Releases are built by
-[`.github/workflows/release-process-daemon.yml`](../../.github/workflows/release-process-daemon.yml)
-in anomalyco/opencode. To release version `X.Y.Z`:
+The daemon ships inside YanNexus Engine, not on npm. The engine's tag-triggered
+[`.github/workflows/release.yml`](../../.github/workflows/release.yml) has a `pty`
+job that builds `yannexus-pty` with cargo for 8 targets (Linux x64/arm64 GNU and
+musl, macOS x64/arm64, Windows x64/arm64 MSVC with a static CRT), forcing Ghostty's
+Zig code generation to the baseline CPU (`script/release-bin/zig` on Unix,
+`YANNEXUS_ENGINE_ZIG_CPU=baseline` on Windows). The engine job downloads them into
+the workspace package `@yannexus/pty` (`npm/`), checks their SHA-256, and
+`packages/cli/script/build.ts` embeds `npm/dist/<platform>-<arch>[-gnu|-musl]/yannexus-pty[.exe]`
+into each engine binary. The 4 baseline engine archives reuse the same daemon.
 
-1. Bump `version` in `Cargo.toml` (and `Cargo.lock`), and `version` plus every
-   `optionalDependencies` entry in `npm/package.json`, to `X.Y.Z`. The workflow
-   fails if any of them disagree.
-2. Merge the bump to `dev`.
-3. Push a `process-daemon-vX.Y.Z` tag at the merged commit:
+Local engine build for the host platform: build the daemon, then either copy it
+to `npm/dist/<suffix>/` or point `YANNEXUS_ENGINE_PTY_BIN` at it.
 
 ```sh
-git tag process-daemon-vX.Y.Z
-git push origin process-daemon-vX.Y.Z
+YANNEXUS_ENGINE_ZIG_CPU=baseline cargo build --release   # Zig 0.16 on PATH
+YANNEXUS_ENGINE_PTY_BIN=$PWD/target/release/yannexus-pty.exe bun run build:engine
 ```
-
-The tag creates an unsigned GitHub release titled `process-daemon vX.Y.Z`. It
-is never marked Latest, because the monorepo's Latest release drives
-OpenCode's own update paths. The release contains x86-64 and arm64 binaries
-for Linux GNU, Linux musl, macOS, and Windows (MSVC, statically linked C
-runtime), plus `SHA256SUMS`, a machine-readable `release-manifest.json`, and
-GitHub build-provenance attestations. Release builds force Ghostty's Zig code
-generation to its baseline CPU target so artifacts do not inherit
-instruction-set extensions from CI runners (Windows builds set
-`YANNEXUS_ENGINE_ZIG_CPU=baseline`, since the Unix Zig wrapper is a shell script).
-Linux GNU artifacts support glibc 2.30 and newer.
-
-Tagged releases also publish `@opencode/pty` to npm with optional,
-platform-specific binary packages. Installing the npm package selects the native
-binary for the current platform (`opencode-pty.exe` on Windows) and exposes
-its path as `binaryPath`:
-
-```js
-import { binaryPath } from "@opencode/pty"
-```
-
-npm publishing uses trusted publishing with provenance. Each of the nine
-packages (`@opencode/pty` and the eight `@opencode/pty-<platform>`
-packages) must list anomalyco/opencode with workflow
-`release-process-daemon.yml` as its trusted publisher, with no environment
-(the release job does not use one).
-
-Pull requests that change the release pipeline run the same build and npm
-packing without publishing anything.
-
-Platform signing will be added later.
 
 ## Current Limits
 

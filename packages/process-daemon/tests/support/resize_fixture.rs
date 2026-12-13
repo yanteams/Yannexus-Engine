@@ -5,7 +5,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use nix::sys::termios::{SetArg, cfmakeraw, tcgetattr, tcsetattr};
-use opencode_pty::service::{CreatePty, TerminalId, TerminalService};
+use yannexus_pty::service::{CreatePty, TerminalId, TerminalService};
 
 const CHILD: &str = "YANNEXUS_ENGINE_PTY_RESIZE_TEST_CHILD";
 

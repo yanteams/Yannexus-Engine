@@ -1,11 +1,11 @@
 [package]
-name = "opencode-pty"
+name = "yannexus-pty"
 version = "0.5.0"
 edition = "2024"
 rust-version = "1.90"
-description = "Persistent PTY service for OpenCode"
+description = "Persistent PTY service for YanNexus Engine"
 license = "MIT"
-repository = "https://github.com/anomalyco/opencode"
+repository = "https://github.com/yanteams/Yannexus-Engine"
 links = "ghostty-vt"
 
 [dependencies]
