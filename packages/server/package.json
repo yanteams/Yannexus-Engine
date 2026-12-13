@@ -37,7 +37,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@opencode/pty": "0.4.0",
+    "@yannexus/pty": "workspace:*",
     "@yannexus/client": "workspace:*",
     "@yannexus/plugin": "workspace:*",
     "@tsconfig/bun": "catalog:",
