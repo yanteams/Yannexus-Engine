@@ -1,17 +1,21 @@
-import { createRequire } from "node:module"
+import { existsSync } from "node:fs"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
-const require = createRequire(import.meta.url)
-const supported = process.platform === "darwin" || process.platform === "linux" || process.platform === "win32"
-const arch = process.arch === "arm64" || process.arch === "x64" ? process.arch : undefined
-const libc = process.platform === "linux" ? (process.report.getReport().header.glibcVersionRuntime ? "gnu" : "musl") : ""
-const suffix = [process.platform, arch, libc].filter(Boolean).join("-")
+const dist = fileURLToPath(new URL("./dist", import.meta.url))
 
-export const binaryPath =
-  supported && arch
-    ? path.join(
-        path.dirname(require.resolve(`@opencode/pty-${suffix}/package.json`)),
-        "bin",
-        process.platform === "win32" ? "opencode-pty.exe" : "opencode-pty",
-      )
-    : undefined
+// Layout: dist/<platform>-<arch>[-gnu|-musl]/yannexus-pty[.exe], filled by cargo builds (see README "Engine release").
+export function binaryFor(platform, arch, libc) {
+  if (platform !== "darwin" && platform !== "linux" && platform !== "win32") return undefined
+  if (arch !== "arm64" && arch !== "x64") return undefined
+  const suffix = [platform, arch, platform === "linux" ? (libc === "musl" ? "musl" : "gnu") : undefined]
+    .filter(Boolean)
+    .join("-")
+  return path.join(dist, suffix, platform === "win32" ? "yannexus-pty.exe" : "yannexus-pty")
+}
+
+const libc = process.platform === "linux" && !process.report.getReport().header.glibcVersionRuntime ? "musl" : "gnu"
+const current = binaryFor(process.platform, process.arch, libc)
+
+/** The daemon for the current platform, when it has been built into dist/. */
+export const binaryPath = current && existsSync(current) ? current : undefined

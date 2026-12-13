@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto"
-import { readFile } from "node:fs/promises"
+import { access, readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import path from "node:path"
+import { binaryFor } from "@yannexus/pty"
 
 export type YannexusPtyAsset = {
   readonly source: string
@@ -16,28 +17,28 @@ type Target = {
 }
 
 const core = createRequire(path.resolve(import.meta.dirname, "../../core/package.json"))
-const pty = createRequire(core.resolve("@opencode/pty/package.json"))
 
+// The daemon is built from packages/process-daemon with cargo into @yannexus/pty's dist/<target>/ (release workflow
+// job `pty`), or supplied for the host target through YANNEXUS_ENGINE_PTY_BIN.
 export async function resolveYannexusPty(target: Target): Promise<YannexusPtyAsset | undefined> {
-  if (target.platform !== "darwin" && target.platform !== "linux" && target.platform !== "win32") return undefined
-  if (target.arch !== "arm64" && target.arch !== "x64") return undefined
+  const built = binaryFor(target.platform, target.arch, target.libc)
+  if (!built) return undefined
 
-  const suffix = [target.platform, target.arch, target.platform === "linux" ? (target.libc ?? "glibc") : undefined]
-    .filter(Boolean)
-    .map((value) => (value === "glibc" ? "gnu" : value))
-    .join("-")
-  const name = `@opencode/pty-${suffix}`
   const local = process.env.YANNEXUS_ENGINE_PTY_BIN
   if (local && (target.platform !== process.platform || target.arch !== process.arch))
     throw new Error("YANNEXUS_ENGINE_PTY_BIN can only be embedded in a build for the current platform and architecture")
-  const source = local
-    ? path.resolve(local)
-    : pty.resolve(`${name}/bin/${target.platform === "win32" ? "opencode-pty.exe" : "opencode-pty"}`)
+  const source = local ? path.resolve(local) : built
+  await access(source).catch(() => {
+    throw new Error(
+      `Missing yannexus-pty for ${target.platform}-${target.arch}${target.libc ? `-${target.libc}` : ""}: ${source}. ` +
+        "Build it with cargo in packages/process-daemon and copy it there, or set YANNEXUS_ENGINE_PTY_BIN.",
+    )
+  })
   const manifest: unknown = local
     ? { version: "local" }
-    : JSON.parse(await readFile(pty.resolve(`${name}/package.json`), "utf8"))
+    : JSON.parse(await readFile(core.resolve("@yannexus/pty/package.json"), "utf8"))
   if (!manifest || typeof manifest !== "object" || !("version" in manifest) || typeof manifest.version !== "string")
-    throw new Error(`Invalid package metadata for ${name}`)
+    throw new Error("Invalid package metadata for @yannexus/pty")
 
   return {
     source,

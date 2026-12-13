@@ -1,7 +1,7 @@
 # Phát hành YanNexus Engine.
 #
 # Đẩy tag vX.Y.Z (ví dụ v2.2.6-yannexus.1) lên GitHub → build đủ mọi nền tảng
-# trên một máy Linux (build chéo), đóng gói yannexus-engine-<nền tảng>.tar.gz,
+# trên một máy Linux (build chéo; daemon PTY build riêng ở job pty), đóng gói yannexus-engine-<nền tảng>.tar.gz,
 # tạo SHA512SUMS và tạo GitHub Release đính kèm các file đó.
 #
 # Release đã phát hành thì không bao giờ bị thay file: tag đã có release thì
@@ -23,7 +23,89 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Daemon PTY (packages/process-daemon, Rust + libghostty qua Zig) build từ mã nguồn của mình rồi nhúng vào engine.
+  # 8 đích là đủ cho 12 gói engine: bản baseline dùng chung daemon vì daemon luôn build với -Dcpu=baseline.
+  pty:
+    name: pty (${{ matrix.suffix }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { suffix: linux-x64-gnu, target: x86_64-unknown-linux-gnu, runner: ubuntu-22.04, zig: x86_64-linux, native: true }
+          - { suffix: linux-arm64-gnu, target: aarch64-unknown-linux-gnu, runner: ubuntu-22.04-arm, zig: aarch64-linux, native: true }
+          - { suffix: linux-x64-musl, target: x86_64-unknown-linux-musl, runner: ubuntu-22.04, zig: x86_64-linux, native: true }
+          - { suffix: linux-arm64-musl, target: aarch64-unknown-linux-musl, runner: ubuntu-22.04-arm, zig: aarch64-linux, native: true }
+          - { suffix: darwin-arm64, target: aarch64-apple-darwin, runner: macos-15, zig: aarch64-macos, native: true }
+          - { suffix: darwin-x64, target: x86_64-apple-darwin, runner: macos-15, zig: aarch64-macos, native: false }
+          - { suffix: win32-x64, target: x86_64-pc-windows-msvc, runner: windows-2025, zig: x86_64-windows, native: true }
+          # Zig 0.16 bản ARM64 gốc bị crash khi build Ghostty nên build chéo từ máy x64.
+          - { suffix: win32-arm64, target: aarch64-pc-windows-msvc, runner: windows-2025, zig: x86_64-windows, native: false }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Zig 0.16.0
+        env:
+          ZIG: ${{ matrix.zig }}
+        run: |
+          case "$ZIG" in
+            x86_64-linux) sum=70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00 ext=tar.xz ;;
+            aarch64-linux) sum=ea4b09bfb22ec6f6c6ceac57ab63efb6b46e17ab08d21f69f3a48b38e1534f17 ext=tar.xz ;;
+            aarch64-macos) sum=b23d70deaa879b5c2d486ed3316f7eaa53e84acf6fc9cc747de152450d401489 ext=tar.xz ;;
+            x86_64-windows) sum=68659eb5f1e4eb1437a722f1dd889c5a322c9954607f5edcf337bc3684a75a7e ext=zip ;;
+          esac
+          name="zig-${ZIG}-0.16.0"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o "zig.$ext" "https://ziglang.freetls.fastly.net/$name.$ext" ||
+            curl -fsSL --retry 3 -o "zig.$ext" "https://ziglang.org/download/0.16.0/$name.$ext"
+          # Mirror chỉ là nguồn tải; SHA256 lấy từ ziglang.org/download/index.json.
+          echo "$sum  zig.$ext" | if command -v sha256sum >/dev/null; then sha256sum -c; else shasum -a 256 -c; fi
+          if [ "$ext" = zip ]; then 7z x -bd -y "zig.$ext" >/dev/null; else tar -xJf "zig.$ext"; fi
+          if [ "$RUNNER_OS" = Windows ]; then
+            echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+            echo "YANNEXUS_ENGINE_ZIG_CPU=baseline" >> "$GITHUB_ENV"
+          else
+            # script/release-bin/zig thêm -Dcpu=baseline cho mọi lệnh zig build.
+            echo "YANNEXUS_ENGINE_REAL_ZIG=$RUNNER_TEMP/$name/zig" >> "$GITHUB_ENV"
+            echo "$GITHUB_WORKSPACE/packages/process-daemon/script/release-bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: musl-tools
+        if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Build yannexus-pty
+        working-directory: packages/process-daemon
+        env:
+          TARGET: ${{ matrix.target }}
+          SUFFIX: ${{ matrix.suffix }}
+          NATIVE: ${{ matrix.native }}
+        run: |
+          command -v rustup >/dev/null || { curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none; echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.cargo/bin:$PATH"; }
+          rustup target add "$TARGET"
+          # Windows: CRT tĩnh để không phụ thuộc vcruntime140.dll trên máy người dùng.
+          case "$TARGET" in *windows*) export RUSTFLAGS="-C target-feature=+crt-static" ;; esac
+          cargo build --release --locked --target "$TARGET"
+          exe=yannexus-pty
+          case "$TARGET" in *windows*) exe=yannexus-pty.exe ;; esac
+          mkdir -p "npm/dist/$SUFFIX"
+          cp "target/$TARGET/release/$exe" "npm/dist/$SUFFIX/$exe"
+          if [ "$NATIVE" = true ]; then "npm/dist/$SUFFIX/$exe" --version; fi
+          (cd npm/dist && if command -v sha256sum >/dev/null; then sha256sum "$SUFFIX/$exe"; else shasum -a 256 "$SUFFIX/$exe"; fi > "$SUFFIX/SHA256SUMS" && cat "$SUFFIX/SHA256SUMS")
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: yannexus-pty-${{ matrix.suffix }}
+          path: packages/process-daemon/npm/dist/
+          if-no-files-found: error
+          retention-days: 7
+
   release:
+    needs: pty
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -51,6 +133,20 @@ jobs:
           fi
 
       - uses: ./.github/actions/setup-bun
+
+      # build.ts nhúng npm/dist/<đích>/yannexus-pty vào từng gói engine (kèm SHA256 để kiểm khi giải nén).
+      - name: Tải yannexus-pty
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: yannexus-pty-*
+          path: packages/process-daemon/npm/dist
+          merge-multiple: true
+
+      - name: Kiểm tra SHA yannexus-pty
+        working-directory: packages/process-daemon/npm/dist
+        run: |
+          test "$(ls -d */ | wc -l)" -eq 8
+          cat */SHA256SUMS | sha256sum -c
 
       - name: Build mọi nền tảng
         env:

@@ -13,7 +13,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use opencode_pty::service::CreatePty;
+use yannexus_pty::service::CreatePty;
 use serde::{Deserialize, Serialize};
 
 const ADDRESS: &str = "YANNEXUS_ENGINE_PTY_FIXTURE_ADDRESS";

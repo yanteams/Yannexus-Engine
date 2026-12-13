@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url"
 import { getNodeAssets } from "@opentui/core/node-assets"
 import { attentionSoundAssets, type NodeTarget, photonWasmAsset } from "../src/node/target"
 import { collectFiles } from "./files"
-import { resolveYannexusPty } from "./opencode-pty"
+import { resolveYannexusPty } from "./yannexus-pty"
 
 const dir = path.resolve(import.meta.dirname, "..")
 

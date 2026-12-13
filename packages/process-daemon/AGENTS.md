@@ -1,4 +1,4 @@
-# opencode-pty
+# yannexus-pty
 
 ## Objective
 
