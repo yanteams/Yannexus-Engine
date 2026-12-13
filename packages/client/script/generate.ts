@@ -46,7 +46,6 @@ import { SessionInbox } from "@yannexus/schema/session-inbox"
 import { Shell } from "@yannexus/schema/shell"
 import { Skill } from "@yannexus/schema/skill"
 import { Snapshot } from "@yannexus/schema/snapshot"
-import { UsageLimits } from "@yannexus/schema/usage-limits"
 import { Vcs } from "@yannexus/schema/vcs"
 import { WebSearch } from "@yannexus/schema/websearch"
 import { Workspace } from "@yannexus/schema/workspace"
@@ -104,7 +103,6 @@ const effectTypeReferences = [
   ...namespaceTypes("Shell", "@yannexus/schema/shell", Shell),
   ...namespaceTypes("Skill", "@yannexus/schema/skill", Skill),
   ...namespaceTypes("Snapshot", "@yannexus/schema/snapshot", Snapshot),
-  ...namespaceTypes("UsageLimits", "@yannexus/schema/usage-limits", UsageLimits),
   ...namespaceTypes("Vcs", "@yannexus/schema/vcs", Vcs),
   ...namespaceTypes("WebSearch", "@yannexus/schema/websearch", WebSearch),
   ...namespaceTypes("Workspace", "@yannexus/schema/workspace", Workspace),
