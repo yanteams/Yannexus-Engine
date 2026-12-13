@@ -39,9 +39,11 @@ jobs:
           - { suffix: linux-arm64-musl, target: aarch64-unknown-linux-musl, runner: ubuntu-22.04-arm, zig: aarch64-linux, native: true }
           - { suffix: darwin-arm64, target: aarch64-apple-darwin, runner: macos-15, zig: aarch64-macos, native: true }
           - { suffix: darwin-x64, target: x86_64-apple-darwin, runner: macos-15, zig: aarch64-macos, native: false }
-          - { suffix: win32-x64, target: x86_64-pc-windows-msvc, runner: windows-2025, zig: x86_64-windows, native: true }
+          # Windows: windows-2022 (VS 2022). windows-2025 now ships VS 18 / MSVC 14.52, whose STL refuses
+          # Zig 0.16's Clang (STL1000 "expected Clang 22 or newer") when Ghostty's simdutf is compiled.
+          - { suffix: win32-x64, target: x86_64-pc-windows-msvc, runner: windows-2022, zig: x86_64-windows, native: true }
           # Zig 0.16 bản ARM64 gốc bị crash khi build Ghostty nên build chéo từ máy x64.
-          - { suffix: win32-arm64, target: aarch64-pc-windows-msvc, runner: windows-2025, zig: x86_64-windows, native: false }
+          - { suffix: win32-arm64, target: aarch64-pc-windows-msvc, runner: windows-2022, zig: x86_64-windows, native: false }
     defaults:
       run:
         shell: bash
