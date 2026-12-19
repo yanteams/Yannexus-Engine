@@ -6,9 +6,8 @@
 // offline and drop into any transport (`res.end(...)`, Effect `response.end`,
 // etc.).
 //
-// The visual language mirrors the YanNexus app: the design tokens are a curated
-// subset of the OC-2 semantic tokens in `packages/ui/src/styles/theme.css`, and
-// the brand row is the YanNexus app logo and name. The error pages show plain
+// The visual language is the YanNexus app's: --ds-* design tokens and font (see
+// STYLES), and the brand row is the YanNexus app logo and name. The error pages show plain
 // words only: the raw OAuth error (a code such as "access_denied") is never shown.
 
 export interface CallbackPageOptions {
@@ -78,16 +77,16 @@ export * as OauthCallbackPage from "./page.js"
 type Status = "pending" | "success" | "error"
 
 function renderCard(input: { status: Status; headline: string; message: string; footnote: string }) {
-  return `<main class="card" id="oc-card" data-status="${input.status}" role="status" aria-live="polite">
+  return `<main class="card" id="yn-card" data-status="${input.status}" role="status" aria-live="polite">
       <div class="brand">${WORDMARK}</div>
       <div class="status" aria-hidden="true">
         <span class="icon icon-pending">${ICON_SPINNER}</span>
         <span class="icon icon-success">${ICON_CHECK}</span>
         <span class="icon icon-error">${ICON_CROSS}</span>
       </div>
-      <h1 class="headline" id="oc-headline">${escapeHtml(input.headline)}</h1>
-      <p class="message" id="oc-message">${input.message}</p>
-      <p class="footnote" id="oc-footnote">${escapeHtml(input.footnote)}</p>
+      <h1 class="headline" id="yn-headline">${escapeHtml(input.headline)}</h1>
+      <p class="message" id="yn-message">${input.message}</p>
+      <p class="footnote" id="yn-footnote">${escapeHtml(input.footnote)}</p>
     </main>`
 }
 
@@ -113,7 +112,7 @@ function bootstrapScript(options: BootstrapOptions) {
   return `var PROVIDER=${scriptString(options.provider ?? "")};
 var TOKEN_URL=new URL(${scriptString(options.tokenPath)},window.location.origin).href;
 (function(){
-  var card=document.getElementById("oc-card"),headline=document.getElementById("oc-headline"),message=document.getElementById("oc-message"),footnote=document.getElementById("oc-footnote");
+  var card=document.getElementById("yn-card"),headline=document.getElementById("yn-headline"),message=document.getElementById("yn-message"),footnote=document.getElementById("yn-footnote");
   function fail(){card.dataset.status="error";headline.textContent="Authorization failed";message.textContent=PROVIDER?("YanNexus couldn't finish connecting to "+PROVIDER+"."):"YanNexus couldn't complete authorization.";footnote.textContent="Close this window and try again from YanNexus."}
   function ok(){card.dataset.status="success";headline.textContent="Authorization successful";message.textContent=PROVIDER?("YanNexus is now connected to "+PROVIDER+"."):"YanNexus is now authorized.";footnote.textContent="You can close this window.";setTimeout(function(){try{window.close()}catch(e){}},2500)}
   try{
@@ -144,40 +143,31 @@ function escapeHtml(value: string) {
     .replaceAll("'", "&#39;")
 }
 
-// Curated subset of OC-2 tokens (packages/ui/src/styles/theme.css). Default is
-// light; dark applies via prefers-color-scheme. The [data-theme] selectors let a
-// host force a scheme without changing the default.
+// The app's own design tokens (apps/app/src/styles/design-tokens.css in the app
+// repo: --ds-* names, light and dark values) and its font. Default is light;
+// dark applies via prefers-color-scheme or [data-theme="dark"], like the app.
 const LIGHT_VARS = `
-    --oc-bg: #f8f8f8;
-    --oc-card: #fcfcfc;
-    --oc-text-strong: #171717;
-    --oc-text-base: #6f6f6f;
-    --oc-text-weak: #8f8f8f;
-    --oc-border-weak: #e5e5e5;
-    --oc-icon-strong: #171717;
-    --oc-icon-base: #8f8f8f;
-    --oc-icon-weak: #dbdbdb;
-    --oc-success: #2dba26;
-    --oc-error: #ed4831;
-    --oc-shadow: 0 16px 48px -6px rgba(0,0,0,.10), 0 6px 12px -2px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.06);`
+    --ds-background-base: #fafafa;
+    --ds-background-surface: #ffffff;
+    --ds-border-default: rgb(0 0 0 / 0.1);
+    --ds-text-primary: #09090b;
+    --ds-text-secondary: #525252;
+    --ds-text-terciary: #71717a;`
 
 const DARK_VARS = `
-    --oc-bg: #101010;
-    --oc-card: #161616;
-    --oc-text-strong: rgba(255,255,255,.936);
-    --oc-text-base: rgba(255,255,255,.618);
-    --oc-text-weak: rgba(255,255,255,.422);
-    --oc-border-weak: #282828;
-    --oc-icon-strong: #ededed;
-    --oc-icon-base: #7e7e7e;
-    --oc-icon-weak: #343434;
-    --oc-success: #12c905;
-    --oc-error: #fc533a;
-    --oc-shadow: 0 16px 48px -6px rgba(0,0,0,.55), 0 6px 12px -2px rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.4);`
+    --ds-background-base: #0f0f10;
+    --ds-background-surface: #0a0a0a;
+    --ds-border-default: rgb(255 255 255 / 0.1);
+    --ds-text-primary: #fafafa;
+    --ds-text-secondary: #a3a3a3;
+    --ds-text-terciary: #8a8a8a;`
 
 const STYLES = `
   :root { color-scheme: light dark;${LIGHT_VARS}
-    --oc-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --ds-status-success: #00bc7d;
+    --ds-status-error: #fb2c36;
+    --ds-radius-md: 16px;
+    --ds-radius-xs: 8px;
   }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {${DARK_VARS} } }
   :root[data-theme="dark"] {${DARK_VARS} }
@@ -190,42 +180,42 @@ const STYLES = `
     display: grid;
     place-items: center;
     padding: 24px;
-    background: var(--oc-bg);
-    color: var(--oc-text-base);
-    font-family: var(--oc-font-sans);
+    background: var(--ds-background-base);
+    color: var(--ds-text-secondary);
+    font-family: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, system-ui, ui-sans-serif, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
   .card {
-    width: min(100%, 28rem);
-    padding: 2.25rem 2rem 1.75rem;
-    background: var(--oc-card);
-    border: 1px solid var(--oc-border-weak);
-    border-radius: 14px;
-    box-shadow: var(--oc-shadow);
+    width: min(100%, 26rem);
+    padding: 2rem 1.75rem 1.5rem;
+    background: var(--ds-background-surface);
+    border: 1px solid var(--ds-border-default);
+    border-radius: var(--ds-radius-md);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
     text-align: center;
   }
-  .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 1.75rem; color: var(--oc-text-strong); font-weight: 600; font-size: 1.0625rem; }
-  .logo { width: 32px; height: 32px; border-radius: 8px; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 1.5rem; color: var(--ds-text-primary); font-weight: 600; font-size: 15px; }
+  .logo { width: 28px; height: 28px; border-radius: var(--ds-radius-xs); }
   .logo-dark { display: none; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-light { display: none; } :root:not([data-theme="light"]) .logo-dark { display: block; } }
   :root[data-theme="dark"] .logo-light { display: none; }
   :root[data-theme="dark"] .logo-dark { display: block; }
-  .status { display: flex; justify-content: center; margin-bottom: 1.125rem; }
+  .status { display: flex; justify-content: center; margin-bottom: 1rem; }
   .icon { display: none; line-height: 0; }
   .icon svg { display: block; }
   .card[data-status="pending"] .icon-pending,
   .card[data-status="success"] .icon-success,
   .card[data-status="error"] .icon-error { display: block; }
-  .icon-success { color: var(--oc-success); }
-  .icon-error { color: var(--oc-error); }
-  .icon-pending { color: var(--oc-text-weak); }
-  .headline { margin: 0; font-size: 1.1875rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; color: var(--oc-text-strong); }
-  .message { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--oc-text-base); }
-  .footnote { margin: 1.5rem 0 0; font-size: 0.8125rem; color: var(--oc-text-weak); }
-  .spinner { animation: oc-spin 0.8s linear infinite; transform-origin: center; }
-  @keyframes oc-spin { to { transform: rotate(360deg); } }
+  .icon-success { color: var(--ds-status-success); }
+  .icon-error { color: var(--ds-status-error); }
+  .icon-pending { color: var(--ds-text-terciary); }
+  .headline { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ds-text-primary); }
+  .message { margin: 0.375rem 0 0; font-size: 13px; color: var(--ds-text-secondary); }
+  .footnote { margin: 1.25rem 0 0; font-size: 12px; color: var(--ds-text-terciary); }
+  .spinner { animation: yn-spin 0.8s linear infinite; transform-origin: center; }
+  @keyframes yn-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 `
 

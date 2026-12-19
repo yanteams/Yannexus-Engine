@@ -23,6 +23,7 @@ describe("OauthCallbackPage", () => {
       expect(html.toLowerCase()).not.toContain("opencode")
       expect(html).toContain("YanNexus</span>")
       expect(html).toContain("data:image/webp;base64,")
+      expect(html).toContain("var(--ds-background-surface)")
     }
     expect(pages[0]).toContain("<title>Authorization successful · YanNexus</title>")
     expect(pages[1]).not.toContain("access_denied")
