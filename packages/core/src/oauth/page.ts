@@ -8,8 +8,8 @@
 //
 // The visual language mirrors the YanNexus app: the design tokens are a curated
 // subset of the OC-2 semantic tokens in `packages/ui/src/styles/theme.css`, and
-// the wordmark is the same geometry as `packages/ui/src/components/logo.tsx`.
-// Keep this file in sync with those sources when the brand changes.
+// the brand row is the YanNexus app logo and name. The error pages show plain
+// words only: the raw OAuth error (a code such as "access_denied") is never shown.
 
 export interface CallbackPageOptions {
   /** Friendly integration name shown as a subtitle, e.g. "xAI", "Snowflake", "MCP". */
@@ -32,7 +32,8 @@ export function success(options?: CallbackPageOptions) {
   })
 }
 
-export function error(detail: string, options?: CallbackPageOptions) {
+// `_detail` is the raw OAuth error; callers still pass it, but users only see plain words.
+export function error(_detail: string, options?: CallbackPageOptions) {
   const provider = options?.provider
   return renderDocument({
     title: "Authorization failed",
@@ -42,7 +43,6 @@ export function error(detail: string, options?: CallbackPageOptions) {
       message: provider
         ? `YanNexus couldn't finish connecting to ${escapeHtml(provider)}.`
         : "YanNexus couldn't complete authorization.",
-      detail,
       footnote: "Close this window and try again from YanNexus.",
     }),
   })
@@ -77,8 +77,7 @@ export * as OauthCallbackPage from "./page.js"
 
 type Status = "pending" | "success" | "error"
 
-function renderCard(input: { status: Status; headline: string; message: string; detail?: string; footnote: string }) {
-  const detail = input.detail?.trim()
+function renderCard(input: { status: Status; headline: string; message: string; footnote: string }) {
   return `<main class="card" id="oc-card" data-status="${input.status}" role="status" aria-live="polite">
       <div class="brand">${WORDMARK}</div>
       <div class="status" aria-hidden="true">
@@ -88,7 +87,6 @@ function renderCard(input: { status: Status; headline: string; message: string; 
       </div>
       <h1 class="headline" id="oc-headline">${escapeHtml(input.headline)}</h1>
       <p class="message" id="oc-message">${input.message}</p>
-      <pre class="detail" id="oc-detail"${detail ? "" : " hidden"}>${detail ? escapeHtml(detail) : ""}</pre>
       <p class="footnote" id="oc-footnote">${escapeHtml(input.footnote)}</p>
     </main>`
 }
@@ -115,9 +113,9 @@ function bootstrapScript(options: BootstrapOptions) {
   return `var PROVIDER=${scriptString(options.provider ?? "")};
 var TOKEN_URL=new URL(${scriptString(options.tokenPath)},window.location.origin).href;
 (function(){
-  var card=document.getElementById("oc-card"),headline=document.getElementById("oc-headline"),message=document.getElementById("oc-message"),detail=document.getElementById("oc-detail"),footnote=document.getElementById("oc-footnote");
-  function fail(text){card.dataset.status="error";headline.textContent="Authorization failed";message.textContent=PROVIDER?("YanNexus couldn't finish connecting to "+PROVIDER+"."):"YanNexus couldn't complete authorization.";if(text){detail.textContent=text;detail.hidden=false}footnote.textContent="Close this window and try again from YanNexus."}
-  function ok(){card.dataset.status="success";headline.textContent="Authorization successful";message.textContent=PROVIDER?("YanNexus is now connected to "+PROVIDER+"."):"YanNexus is now authorized.";detail.hidden=true;footnote.textContent="You can close this window.";setTimeout(function(){try{window.close()}catch(e){}},2500)}
+  var card=document.getElementById("oc-card"),headline=document.getElementById("oc-headline"),message=document.getElementById("oc-message"),footnote=document.getElementById("oc-footnote");
+  function fail(){card.dataset.status="error";headline.textContent="Authorization failed";message.textContent=PROVIDER?("YanNexus couldn't finish connecting to "+PROVIDER+"."):"YanNexus couldn't complete authorization.";footnote.textContent="Close this window and try again from YanNexus."}
+  function ok(){card.dataset.status="success";headline.textContent="Authorization successful";message.textContent=PROVIDER?("YanNexus is now connected to "+PROVIDER+"."):"YanNexus is now authorized.";footnote.textContent="You can close this window.";setTimeout(function(){try{window.close()}catch(e){}},2500)}
   try{
     var hash=new URLSearchParams((window.location.hash||"").slice(1));
     var search=new URLSearchParams(window.location.search||"");
@@ -161,8 +159,6 @@ const LIGHT_VARS = `
     --oc-icon-weak: #dbdbdb;
     --oc-success: #2dba26;
     --oc-error: #ed4831;
-    --oc-detail-bg: #fff8f6;
-    --oc-detail-border: #fdc3b7;
     --oc-shadow: 0 16px 48px -6px rgba(0,0,0,.10), 0 6px 12px -2px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.06);`
 
 const DARK_VARS = `
@@ -177,14 +173,11 @@ const DARK_VARS = `
     --oc-icon-weak: #343434;
     --oc-success: #12c905;
     --oc-error: #fc533a;
-    --oc-detail-bg: #28110c;
-    --oc-detail-border: #6a1206;
     --oc-shadow: 0 16px 48px -6px rgba(0,0,0,.55), 0 6px 12px -2px rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.4);`
 
 const STYLES = `
   :root { color-scheme: light dark;${LIGHT_VARS}
     --oc-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --oc-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {${DARK_VARS} } }
   :root[data-theme="dark"] {${DARK_VARS} }
@@ -213,8 +206,12 @@ const STYLES = `
     box-shadow: var(--oc-shadow);
     text-align: center;
   }
-  .brand { display: flex; justify-content: center; margin-bottom: 1.75rem; }
-  .brand svg { height: 19px; width: auto; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 1.75rem; color: var(--oc-text-strong); font-weight: 600; font-size: 1.0625rem; }
+  .logo { width: 32px; height: 32px; border-radius: 8px; }
+  .logo-dark { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-light { display: none; } :root:not([data-theme="light"]) .logo-dark { display: block; } }
+  :root[data-theme="dark"] .logo-light { display: none; }
+  :root[data-theme="dark"] .logo-dark { display: block; }
   .status { display: flex; justify-content: center; margin-bottom: 1.125rem; }
   .icon { display: none; line-height: 0; }
   .icon svg { display: block; }
@@ -226,48 +223,15 @@ const STYLES = `
   .icon-pending { color: var(--oc-text-weak); }
   .headline { margin: 0; font-size: 1.1875rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; color: var(--oc-text-strong); }
   .message { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--oc-text-base); }
-  .detail {
-    margin: 1.25rem 0 0;
-    padding: 0.75rem 0.875rem;
-    text-align: left;
-    font-family: var(--oc-font-mono);
-    font-size: 0.8125rem;
-    line-height: 1.55;
-    color: var(--oc-text-strong);
-    background: var(--oc-detail-bg);
-    border: 1px solid var(--oc-detail-border);
-    border-radius: 8px;
-    white-space: pre-wrap;
-    word-break: break-word;
-    max-height: 9.5rem;
-    overflow: auto;
-  }
-  .detail[hidden] { display: none; }
   .footnote { margin: 1.5rem 0 0; font-size: 0.8125rem; color: var(--oc-text-weak); }
   .spinner { animation: oc-spin 0.8s linear infinite; transform-origin: center; }
   @keyframes oc-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 `
 
-// YanNexus wordmark — same path geometry as packages/ui/src/components/logo.tsx (Logo).
-const WORDMARK = `<svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 42" fill="none" aria-label="YanNexus" role="img">
-        <path d="M18 30H6V18H18V30Z" fill="var(--oc-icon-weak)" />
-        <path d="M18 12H6V30H18V12ZM24 36H0V6H24V36Z" fill="var(--oc-icon-base)" />
-        <path d="M48 30H36V18H48V30Z" fill="var(--oc-icon-weak)" />
-        <path d="M36 30H48V12H36V30ZM54 36H36V42H30V6H54V36Z" fill="var(--oc-icon-base)" />
-        <path d="M84 24V30H66V24H84Z" fill="var(--oc-icon-weak)" />
-        <path d="M84 24H66V30H84V36H60V6H84V24ZM66 18H78V12H66V18Z" fill="var(--oc-icon-base)" />
-        <path d="M108 36H96V18H108V36Z" fill="var(--oc-icon-weak)" />
-        <path d="M108 12H96V36H90V6H108V12ZM114 36H108V12H114V36Z" fill="var(--oc-icon-base)" />
-        <path d="M144 30H126V18H144V30Z" fill="var(--oc-icon-weak)" />
-        <path d="M144 12H126V30H144V36H120V6H144V12Z" fill="var(--oc-icon-strong)" />
-        <path d="M168 30H156V18H168V30Z" fill="var(--oc-icon-weak)" />
-        <path d="M168 12H156V30H168V12ZM174 36H150V6H174V36Z" fill="var(--oc-icon-strong)" />
-        <path d="M198 30H186V18H198V30Z" fill="var(--oc-icon-weak)" />
-        <path d="M198 12H186V30H198V12ZM204 36H180V6H198V0H204V36Z" fill="var(--oc-icon-strong)" />
-        <path d="M234 24V30H216V24H234Z" fill="var(--oc-icon-weak)" />
-        <path d="M216 12V18H228V12H216ZM234 24H216V30H234V36H210V6H234V24Z" fill="var(--oc-icon-strong)" />
-      </svg>`
+// YanNexus logo (apps/app/public/yannexus-logo-{light,dark}.png in the app
+// repo, 96px WebP) and name, swapped with the color scheme.
+const WORDMARK = `<img class="logo logo-light" src="data:image/webp;base64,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" alt="" /><img class="logo logo-dark" src="data:image/webp;base64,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" alt="" /><span class="name">YanNexus</span>`
 
 const ICON_CHECK = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.4 2.4 4.6-5.4" /></svg>`
 

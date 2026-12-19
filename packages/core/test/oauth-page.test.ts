@@ -12,4 +12,19 @@ describe("OauthCallbackPage", () => {
     expect(html).toContain(`xAI\\u003c/script>\\u003cscript>alert(\\\"provider\\\")\\u003c/script>`)
     expect(html).toContain(`/token\\u003c/script>\\u003cscript>alert(\\\"path\\\")\\u003c/script>`)
   })
+
+  test("pages carry the YanNexus brand, never opencode, and hide raw OAuth errors", () => {
+    const pages = [
+      OauthCallbackPage.success({ provider: "ChatGPT" }),
+      OauthCallbackPage.error("access_denied", { provider: "ChatGPT" }),
+      OauthCallbackPage.bootstrap({ tokenPath: "/token", provider: "DigitalOcean" }),
+    ]
+    for (const html of pages) {
+      expect(html.toLowerCase()).not.toContain("opencode")
+      expect(html).toContain("YanNexus</span>")
+      expect(html).toContain("data:image/webp;base64,")
+    }
+    expect(pages[0]).toContain("<title>Authorization successful · YanNexus</title>")
+    expect(pages[1]).not.toContain("access_denied")
+  })
 })
