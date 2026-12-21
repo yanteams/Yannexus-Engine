@@ -56,6 +56,10 @@ export const toModelOutput = (skill: Info, files: ReadonlyArray<string>) => {
   ].join("\n")
 }
 
+// The sampled file list is capped, so list a skill's Markdown guides before its assets and data.
+const docsFirst = (a: string, b: string) =>
+  Number(!a.endsWith(".md")) - Number(!b.endsWith(".md")) || (a < b ? -1 : a > b ? 1 : 0)
+
 export const prepare = Effect.fn("Skill.prepare")(function* (
   fs: FSUtil.Interface,
   skill: Info,
@@ -65,7 +69,7 @@ export const prepare = Effect.fn("Skill.prepare")(function* (
     const directory = uri(skill.id)
     const files = Array.from(virtualFiles?.keys() ?? [])
       .filter((file) => file !== "SKILL.md")
-      .toSorted()
+      .toSorted(docsFirst)
       .slice(0, 10)
       .map((file) => uri(skill.id, file))
     return {
@@ -84,7 +88,7 @@ export const prepare = Effect.fn("Skill.prepare")(function* (
           ignore: FSUtil.ignoreGlobs,
         }))
           .filter((file) => path.basename(file) !== "SKILL.md")
-          .toSorted()
+          .toSorted(docsFirst)
           .slice(0, 10)
       : []
   return {

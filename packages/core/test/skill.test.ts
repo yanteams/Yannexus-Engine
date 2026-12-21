@@ -256,6 +256,20 @@ describe("Skill", () => {
           output: Skill.toModelOutput(virtual, ["skill://review/references/a.md", "skill://review/references/b.md"]),
         })
 
+        const assets = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`assets/${i + 10}.png`, "x"]))
+        const docsFirst = yield* Skill.prepare(
+          { ...fs, scan: () => Effect.die(new Error("unexpected disk scan")) },
+          virtual,
+          new Map(Object.entries({ ...assets, "rules/styling.md": "S", "cli.md": "C" })),
+        )
+        const listed = docsFirst.output.match(/<file>[^<]+<\/file>/g) ?? []
+        expect(listed.slice(0, 3)).toEqual([
+          "<file>skill://review/cli.md</file>",
+          "<file>skill://review/rules/styling.md</file>",
+          "<file>skill://review/assets/10.png</file>",
+        ])
+        expect(listed).toHaveLength(10)
+
         let updates = 0
         yield* bus.listen((event) =>
           Effect.sync(() => {
