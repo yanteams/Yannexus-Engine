@@ -936,7 +936,7 @@ const errorValue = (error: unknown) => (isRecord(error) ? error.value : undefine
 // Runtime-generated network failure shapes. The codes mirror the AI SDK's own
 // Bun network error list in handleFetchError, plus the unreachable-host codes that list leaves out and
 // ModelRetry gives a longer budget; the messages are undici's fetch
-// TypeError and stream termination strings plus our header and chunk timeout errors.
+// TypeError and stream termination strings.
 // Unrecognized shapes still retry via the UnknownProvider default; this match
 // only adds transport semantics (continuation eligibility, display).
 const NETWORK_ERROR_CODES = new Set([
@@ -953,14 +953,9 @@ const NETWORK_ERROR_CODES = new Set([
   "ConnectionClosed",
   "FailedToOpenSocket",
 ])
-const NETWORK_ERROR_MESSAGES = new Set([
-  "fetch failed",
-  "failed to fetch",
-  "terminated",
-  "other side closed",
-  "sse read timed out",
-  HEADER_TIMEOUT_MESSAGE.toLowerCase(),
-])
+const NETWORK_ERROR_MESSAGES = new Set(["fetch failed", "failed to fetch", "terminated", "other side closed"])
+// Our own limits, reported with the native route's `Timeout` code so ModelRetry caps their retries.
+const TIMEOUT_MESSAGES = new Set(["sse read timed out", HEADER_TIMEOUT_MESSAGE.toLowerCase()])
 
 const NativeErrorShape = Schema.Struct({
   message: Schema.String,
@@ -979,8 +974,9 @@ function networkFailure(error: unknown, depth = 0): { message: string; code?: st
   if (cause) return cause
   if (shape.code !== undefined && (NETWORK_ERROR_CODES.has(shape.code) || shape.code.startsWith("UND_ERR")))
     return { message: shape.message, code: shape.code }
-  if (NETWORK_ERROR_MESSAGES.has(shape.message.trim().toLowerCase()))
-    return { message: shape.message, code: shape.code }
+  const message = shape.message.trim().toLowerCase()
+  if (TIMEOUT_MESSAGES.has(message)) return { message: shape.message, code: "Timeout" }
+  if (NETWORK_ERROR_MESSAGES.has(message)) return { message: shape.message, code: shape.code }
   return undefined
 }
 

@@ -855,6 +855,7 @@ it.effect("fails with a retryable transport error when response headers time out
     expect(error.reason).toMatchObject({
       _tag: "Transport",
       operation: "request",
+      code: "Timeout",
       message: "Response headers timed out",
     })
     expect(SessionRunnerRetry.isRetryable(error)).toBeTrue()
@@ -1233,7 +1234,12 @@ it.effect("classifies mid-stream socket drops as read transport errors", () =>
 it.effect("classifies the SSE chunk timeout as a read transport error", () =>
   Effect.gen(function* () {
     const error = yield* streamFailure(new Error("SSE read timed out"), true)
-    expect(error.reason).toMatchObject({ _tag: "Transport", transport: "http", operation: "read" })
+    expect(error.reason).toMatchObject({
+      _tag: "Transport",
+      transport: "http",
+      operation: "read",
+      code: "Timeout",
+    })
     expect(SessionRunnerRetry.isRetryable(error)).toBeTrue()
   }),
 )

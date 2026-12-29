@@ -52,9 +52,9 @@ const decisions = (cause: AIError, count: number) =>
   })
 
 describe("SessionRunnerRetry.policy", () => {
-  it.effect("stops retrying transport timeouts after three attempts", () =>
+  it.effect("retries a transport timeout once", () =>
     Effect.gen(function* () {
-      expect(yield* decisions(timeout, 4)).toEqual([true, true, true, false])
+      expect(yield* decisions(timeout, 2)).toEqual([true, false])
     }),
   )
 

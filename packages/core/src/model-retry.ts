@@ -61,8 +61,8 @@ const unreachableSchedule = Schedule.max([
 )
 
 // A timed-out attempt already waited minutes before failing, so the general allowance would let a
-// dead provider hold a call for most of an hour. Cap those attempts well below it.
-const MAX_TIMEOUT_RETRIES = 3
+// dead provider hold a call for most of an hour. Retry those once, then report the failure.
+const MAX_TIMEOUT_RETRIES = 1
 
 export const policy = Effect.gen(function* () {
   const step = yield* Schedule.toStep(schedule)

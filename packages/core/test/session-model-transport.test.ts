@@ -599,7 +599,7 @@ describe("SessionModelTransport", () => {
     )
   })
 
-  test("times out an idle accepted request and poisons its socket", async () => {
+  test("times out a request the provider never answers and poisons its socket", async () => {
     const started = Deferred.makeUnsafe<void>()
     const messages = queue<string | Uint8Array, AIError>()
     let closed = 0
@@ -622,14 +622,65 @@ describe("SessionModelTransport", () => {
         yield* Deferred.await(started)
         yield* Effect.yieldNow
 
-        yield* TestClock.adjust("30 minutes")
+        yield* TestClock.adjust("2 minutes")
         const result = yield* Effect.result(Fiber.join(running))
 
         expect(result).toMatchObject({
           _tag: "Failure",
-          failure: { reason: { _tag: "Transport", code: "idle-timeout", delivery: "ambiguous" } },
+          failure: { reason: { _tag: "Transport", code: "Timeout", delivery: "ambiguous" } },
         })
         expect(closed).toBe(1)
+      }),
+    )
+  })
+
+  test("keeps waiting on a slow provider once it has started answering", async () => {
+    const started = Deferred.makeUnsafe<void>()
+    const messages = queue<string | Uint8Array, AIError>()
+    const connector: WebSocketConnector = {
+      open: () =>
+        Effect.succeed({
+          sendText: () => Deferred.succeed(started, undefined),
+          messages: Stream.fromQueue(messages),
+          close: Queue.shutdown(messages),
+        }),
+    }
+    const slow: WebSocketChannelExchange = {
+      ...exchange("slow"),
+      driver: {
+        create: () => Effect.succeed({ message: "slow", mode: "full" }),
+        observe: (_create, frame): Effect.Effect<ChannelObservation, AIError> =>
+          Effect.succeed({ type: frame === "done" ? "completed" : "frame", frame }),
+      },
+    }
+
+    await runWithTestClock(
+      connector,
+      Effect.gen(function* () {
+        const transport = yield* SessionModelTransport.Service
+        const observed = yield* Queue.unbounded<string>()
+        const running = yield* transport
+          .bind(session)
+          .execute(slow)
+          .pipe(
+            Effect.flatMap((execution) => Stream.runForEach(execution.frames, (frame) => Queue.offer(observed, frame))),
+            Effect.scoped,
+            Effect.forkChild({ startImmediately: true }),
+          )
+        yield* Deferred.await(started)
+        yield* Effect.yieldNow
+
+        yield* TestClock.adjust("110 seconds")
+        yield* Queue.offer(messages, "created")
+        expect(yield* Queue.take(observed)).toBe("created")
+        // Silent for far longer than the first-response limit, as a reasoning model may be.
+        yield* TestClock.adjust("20 minutes")
+        yield* Queue.offer(messages, "thinking")
+        expect(yield* Queue.take(observed)).toBe("thinking")
+        yield* TestClock.adjust("20 minutes")
+        yield* Queue.offer(messages, "done")
+        expect(yield* Queue.take(observed)).toBe("done")
+        yield* Fiber.join(running)
       }),
     )
   })

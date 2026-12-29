@@ -21,6 +21,9 @@ import { webSocketConstructor } from "../effect/app-node-platform.js"
 
 const ROTATE_AFTER_MS = 55 * 60 * 1000
 const CONNECT_TIMEOUT = "15 seconds"
+// Responses providers acknowledge a request (`response.created`) before the model starts working, so a socket that
+// stays silent this long lost the request.
+const FIRST_FRAME_TIMEOUT = "2 minutes"
 // Reasoning models can stream nothing for several minutes while still working.
 const IDLE_TIMEOUT = "30 minutes"
 /** Consecutive exchanges lost to the socket before the Session stays on HTTP. */
@@ -413,20 +416,29 @@ export const makeLayer = (connector: WebSocketConnector) =>
 
         let terminal: ChannelObservation | undefined
         const token = {}
-        const frames = Stream.fromQueue(active.queue).pipe(
+        const timedOut = () =>
+          transportError("Timed out waiting for WebSocket data", {
+            url: exchange.connect.url,
+            operation: "read",
+            code: "Timeout",
+            phase: "receive",
+            delivery: active.delivery === "provider-observed" ? "accepted" : "ambiguous",
+          })
+        // An explicit `chunkTimeout` replaces both limits.
+        const first = Queue.takeAll(active.queue).pipe(
+          Effect.timeoutOrElse({
+            duration: idleTimeout === false ? Duration.infinity : (idleTimeout ?? FIRST_FRAME_TIMEOUT),
+            orElse: () => Effect.fail(timedOut()),
+          }),
+        )
+        const rest = Stream.fromQueue(active.queue).pipe(
           Stream.timeoutOrElse({
             duration: idleTimeout === false ? Duration.infinity : (idleTimeout ?? IDLE_TIMEOUT),
-            orElse: () =>
-              Stream.fail(
-                transportError("Timed out waiting for WebSocket data", {
-                  url: exchange.connect.url,
-                  operation: "read",
-                  code: "idle-timeout",
-                  phase: "receive",
-                  delivery: active.delivery === "provider-observed" ? "accepted" : "ambiguous",
-                }),
-              ),
+            orElse: () => Stream.fail(timedOut()),
           }),
+        )
+        const frames = Stream.fromIterableEffect(first).pipe(
+          Stream.concat(rest),
           Stream.mapEffect((frame) => (interceptor?.receive ? interceptor.receive(frame) : Effect.succeed(frame))),
           Stream.mapEffect((frame) => exchange.driver.observe(create, frame)),
           Stream.tap((observation) =>
