@@ -37,8 +37,9 @@ jobs:
           - { suffix: linux-arm64-gnu, target: aarch64-unknown-linux-gnu, runner: ubuntu-22.04-arm, zig: aarch64-linux, native: true }
           - { suffix: linux-x64-musl, target: x86_64-unknown-linux-musl, runner: ubuntu-22.04, zig: x86_64-linux, native: true }
           - { suffix: linux-arm64-musl, target: aarch64-unknown-linux-musl, runner: ubuntu-22.04-arm, zig: aarch64-linux, native: true }
-          - { suffix: darwin-arm64, target: aarch64-apple-darwin, runner: macos-15, zig: aarch64-macos, native: true }
-          - { suffix: darwin-x64, target: x86_64-apple-darwin, runner: macos-15, zig: aarch64-macos, native: false }
+          # macOS: cả hai build trên máy Intel vì GitHub hay hết máy arm64 (macos-15), job chờ 15 phút rồi bị huỷ.
+          - { suffix: darwin-arm64, target: aarch64-apple-darwin, runner: macos-15-intel, zig: x86_64-macos, native: false }
+          - { suffix: darwin-x64, target: x86_64-apple-darwin, runner: macos-15-intel, zig: x86_64-macos, native: true }
           # Windows: windows-2022 (VS 2022). windows-2025 now ships VS 18 / MSVC 14.52, whose STL refuses
           # Zig 0.16's Clang (STL1000 "expected Clang 22 or newer") when Ghostty's simdutf is compiled.
           - { suffix: win32-x64, target: x86_64-pc-windows-msvc, runner: windows-2022, zig: x86_64-windows, native: true }
@@ -57,7 +58,7 @@ jobs:
           case "$ZIG" in
             x86_64-linux) sum=70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00 ext=tar.xz ;;
             aarch64-linux) sum=ea4b09bfb22ec6f6c6ceac57ab63efb6b46e17ab08d21f69f3a48b38e1534f17 ext=tar.xz ;;
-            aarch64-macos) sum=b23d70deaa879b5c2d486ed3316f7eaa53e84acf6fc9cc747de152450d401489 ext=tar.xz ;;
+            x86_64-macos) sum=0387557ed1877bc6a2e1802c8391953baddba76081876301c522f52977b52ba7 ext=tar.xz ;;
             x86_64-windows) sum=68659eb5f1e4eb1437a722f1dd889c5a322c9954607f5edcf337bc3684a75a7e ext=zip ;;
           esac
           name="zig-${ZIG}-0.16.0"
